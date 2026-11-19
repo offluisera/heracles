@@ -217,7 +217,8 @@ export function buildStats({ student = {}, logs = [], checkins = [], assessments
     newYear,
     twiceDay,
     installed: typeof window !== 'undefined' && (window.matchMedia?.('(display-mode: standalone)').matches || window.navigator?.standalone === true),
-    reminderOn: Number(student.reminder_opt ?? 3) > 0,
+    // só conta quando o aluno escolheu o lembrete (o padrão ligado não vale medalha)
+    reminderOn: student.reminder_opt !== undefined && student.reminder_opt !== null && Number(student.reminder_opt) > 0,
   };
 }
 
@@ -308,7 +309,7 @@ add('comeback', 'special', 'RotateCcw', 'Voltei!', 'Volte a treinar depois de 14
 add('birthday', 'special', 'Cake', 'Treino de aniversário', 'Treine no dia do seu aniversário', (s) => (s.onBirthday ? 1 : 0), 1);
 add('newyear', 'special', 'PartyPopper', 'Virada fitness', 'Treine em 31/12 ou 1/1', (s) => (s.newYear ? 1 : 0), 1);
 add('install', 'special', 'Smartphone', 'App na tela', 'Instale o app no celular', (s) => (s.installed ? 1 : 0), 1);
-add('reminder', 'special', 'BellRing', 'Lembrete ligado', 'Ligue o lembrete de treino', (s) => (s.reminderOn ? 1 : 0), 1);
+add('reminder', 'special', 'BellRing', 'Lembrete ligado', 'Escolha os dias do lembrete de treino no Perfil', (s) => (s.reminderOn ? 1 : 0), 1);
 
 // nível de cada medalha quando não veio pela escada
 B.forEach((b) => {
