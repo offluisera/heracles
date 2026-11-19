@@ -11,6 +11,7 @@
 // - Desktop/tablet (>= 768px, sem reduced-motion): cena fixa guiada por scroll (<Scene />)
 // - Celular ou reduced-motion: versão empilhada, sem pin (<Stacked />)
 import React, { useEffect, useRef, useState } from 'react';
+import { loadFramesWhenNear } from './lazyFrames';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { N, CW, CH, LAST, APP_W, APP_H, DEMO_URL, PHONE_QUADS, frameUrl, homography } from './phoneStage';
@@ -273,15 +274,10 @@ function Scene() {
     };
 
     const imgs = new Array(N);
-    // carrega o 1º e o último primeiro (posições de repouso), depois o resto em ordem
+    // carrega o 1º e o último primeiro (posições de repouso), depois o resto em ordem.
+    // Só começa quando a seção chega perto da tela (antes baixava ~6,6 MB ao abrir o site).
     const order = [0, LAST, ...Array.from({ length: N - 2 }, (_, i) => i + 1)];
-    for (const i of order) {
-      const im = new Image();
-      im.decoding = 'async';
-      im.src = frameUrl(i);
-      im.onload = () => { lastKey = -1; };
-      imgs[i] = im;
-    }
+    const stopFrames = loadFramesWhenNear(wrap, order, frameUrl, imgs, () => { lastKey = -1; });
     const frameFor = (i) => {
       for (let k = i; k >= 0; k--) if (imgs[k]?.complete && imgs[k].naturalWidth) return imgs[k];
       return null;
@@ -448,6 +444,7 @@ function Scene() {
       cancelAnimationFrame(raf);
       clearInterval(targetTimer);
       io.disconnect();
+      stopFrames();
       window.removeEventListener('resize', resize);
       gctx.revert();
     };

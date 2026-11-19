@@ -20,6 +20,9 @@ import { KineticText, KineticSlotLabel } from '../components/ui/KineticComponent
 import loginVideo from '../video/login.mp4';
 import loginPoster from '../video/login-poster.jpg';
 
+// economia de dados ligada no celular: mostra só a imagem de capa (sem baixar o vídeo)
+const SAVE_DATA = typeof navigator !== 'undefined' && Boolean(navigator.connection?.saveData);
+
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' &&
   window.matchMedia &&
@@ -381,13 +384,13 @@ export default function LoginPage() {
         <video
           ref={videoRef}
           data-anim="video"
-          src={loginVideo}
+          src={SAVE_DATA ? undefined : loginVideo}
           poster={loginPoster}
           autoPlay
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-[center_25%] will-change-transform"
         />

@@ -43,6 +43,9 @@ import PrizeBox from '../components/landing/PrizeBox';
 import heroVideo from '../video/hero.mp4';
 import heroPoster from '../video/hero-poster.jpg';
 
+// economia de dados ligada no celular: mostra só a imagem de capa (sem baixar o vídeo)
+const SAVE_DATA = typeof navigator !== 'undefined' && Boolean(navigator.connection?.saveData);
+
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 export default function LandingPage() {
@@ -407,13 +410,13 @@ export default function LandingPage() {
         >
           {showHeroVideo ? (
             <video
-              src={heroVideo}
+              src={SAVE_DATA ? undefined : heroVideo}
               poster={heroPoster}
               autoPlay
               muted
               loop
               playsInline
-              preload="auto"
+              preload="metadata"
               className="w-full h-full object-cover object-[65%_center] opacity-70"
             />
           ) : (

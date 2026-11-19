@@ -7,6 +7,7 @@
 // - Desktop/tablet (>= 768px, sem prefers-reduced-motion): cena fixa guiada por scroll (<Scene />)
 // - Celular ou reduced-motion: versão empilhada, sem pin (<Stacked />)
 import React, { useEffect, useRef, useState } from 'react';
+import { loadFramesWhenNear } from './lazyFrames';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import HeraclesDashboardMock, { DASH_W, DASH_H } from './HeraclesDashboardMock';
@@ -176,15 +177,11 @@ function Scene() {
     // d = 0 (tela cheia) -> 1 (notebook encolhido à direita). fy = flutuação suave.
     const state = { d: 0, fy: 0 };
 
-    for (let i = 0; i < N; i++) {
-      const im = new Image();
-      im.decoding = 'async';
-      im.src = `${base}notebook-frames/f_${String(i).padStart(3, '0')}.webp`;
-      im.onload = () => { lastKey = -1; };
-      imgs[i] = im;
-    }
+    // só baixa os quadros quando a seção chega perto da tela
+    const order = [0, N - 1, ...Array.from({ length: N - 2 }, (_, i) => i + 1)];
+    const stopFrames = loadFramesWhenNear(wrap, order, (i) => `${base}notebook-frames/f_${String(i).padStart(3, '0')}.webp`, imgs, () => { lastKey = -1; });
     const frameFor = (i) => {
-      for (let k = i; k >= 0; k--) if (imgs[k].complete && imgs[k].naturalWidth) return imgs[k];
+      for (let k = i; k >= 0; k--) if (imgs[k]?.complete && imgs[k].naturalWidth) return imgs[k];
       return null;
     };
 
@@ -361,6 +358,7 @@ function Scene() {
       cancelAnimationFrame(raf);
       clearTimeout(holdTimer);
       io.disconnect();
+      stopFrames();
       window.removeEventListener('resize', resize);
       gctx.revert();
     };
