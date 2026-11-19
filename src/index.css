@@ -1,0 +1,503 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: 'KingRounded';
+  src: local('King Extra Bold Rounded'), local('KingRounded'), local('Syne ExtraBold');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --bg-canvas: #101010;
+    --bg-card: #161616;
+    --bg-elevated: #1F1F1F;
+    --border-hairline: rgba(255, 255, 255, 0.08);
+    --text-primary: #FFFFFF;
+    --text-muted: #8E8E93;
+    --accent-neon: #CCFF00;
+    --accent-neon-hover: #B8E600;
+  }
+
+  * {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  html,
+  body {
+    background-color: #101010;
+    color: #FFFFFF;
+    font-family: 'Instrument Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    /* clip (e não hidden): corta a sobra lateral sem virar contêiner de rolagem,
+       então position: sticky volta a funcionar (header, cronômetro do app) */
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Âncoras do menu param abaixo do header fixo */
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+
+  /* Títulos sem palavra órfã na última linha */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Link "pular para o conteúdo": invisível até receber foco pelo teclado */
+  .skip-link {
+    position: fixed;
+    left: 16px;
+    top: 12px;
+    z-index: 200;
+    padding: 12px 16px;
+    background: #CCFF00;
+    color: #101010;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    transform: translateY(-160%);
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .skip-link:focus-visible {
+    transform: translateY(0);
+  }
+
+  /* Slider da calculadora no tom da marca */
+  .hrc-range {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 28px;
+    background: transparent;
+  }
+
+  .hrc-range::-webkit-slider-runnable-track {
+    height: 4px;
+    background: linear-gradient(90deg, #CCFF00 var(--fill, 50%), rgba(255, 255, 255, 0.12) var(--fill, 50%));
+  }
+
+  .hrc-range::-moz-range-track {
+    height: 4px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .hrc-range::-moz-range-progress {
+    height: 4px;
+    background: #CCFF00;
+  }
+
+  .hrc-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px;
+    height: 22px;
+    margin-top: -9px;
+    border-radius: 50%;
+    background: #CCFF00;
+    border: 4px solid #101010;
+    box-shadow: 0 0 0 1px #CCFF00;
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .hrc-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #CCFF00;
+    border: 4px solid #101010;
+    box-shadow: 0 0 0 1px #CCFF00;
+  }
+
+  .hrc-range:active::-webkit-slider-thumb {
+    transform: scale(1.15);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Focus-visible obrigatório em Verde Neon Olímpico (#CCFF00) */
+  *:focus-visible {
+    outline: 2px solid #CCFF00 !important;
+    outline-offset: 2px !important;
+  }
+}
+
+@layer utilities {
+  .font-display-heracles {
+    font-family: 'Big Shoulders Display', 'KingRounded', 'Plus Jakarta Sans', system-ui, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+
+  .num-tabular {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "zero" 1;
+  }
+
+  /* Física de interação rápida de Emil Kowalski (140ms-180ms) */
+  .btn-tactile {
+    transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 150ms cubic-bezier(0.22, 1, 0.36, 1),
+                color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-tactile:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  /* Botões Cinéticos Arquitetônicos (Cortina vertical 60fps + Slot-Roll sem sair do grid) */
+  .btn-kinetic-primary {
+    position: relative;
+    overflow: hidden;
+    background-color: #CCFF00;
+    color: #101010;
+    border: 1px solid #CCFF00;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-kinetic-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: #FFFFFF;
+    transform: scaleY(0);
+    transform-origin: bottom center;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 0;
+  }
+
+  .btn-kinetic-primary:hover::before {
+    transform: scaleY(1);
+    transform-origin: top center;
+  }
+
+  .btn-kinetic-primary:hover {
+    border-color: #FFFFFF;
+    color: #101010;
+  }
+
+  .btn-kinetic-primary:active {
+    transform: scale(0.985);
+  }
+
+  .btn-kinetic-secondary {
+    position: relative;
+    overflow: hidden;
+    background-color: #161616;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-kinetic-secondary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: #1F1F1F;
+    border-bottom: 2px solid #CCFF00;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 0;
+  }
+
+  .btn-kinetic-secondary:hover::before {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+
+  .btn-kinetic-secondary:hover {
+    border-color: rgba(204, 255, 0, 0.45);
+  }
+
+  .btn-kinetic-secondary:active {
+    transform: scale(0.985);
+  }
+
+  /* Superfícies esculturais com iluminação superior sutil */
+  .surface-card {
+    background-color: #161616;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .surface-elevated {
+    background-color: #1F1F1F;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+  }
+}
+
+/* Custom Scrollbar discreta */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #101010;
+}
+::-webkit-scrollbar-thumb {
+  background: #262626;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #CCFF00;
+}
+
+
+/* =====================================================================================
+   CAMADA PREMIUM DA LANDING (.lp)
+   Tira o aspecto "quadrado": escala de raios, superfícies com luz no topo, sombras longas
+   e grão sutil. Paleta igual (#101010 / #161616 / #CCFF00). Só vale dentro de <main class="lp">.
+   ===================================================================================== */
+:root {
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 28px;
+  --r-pill: 999px;
+  --lp-hairline: rgba(255, 255, 255, 0.07);
+  --lp-shine: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --lp-surface: linear-gradient(180deg, #181818 0%, #131313 100%);
+  --lp-shadow: 0 40px 80px -48px rgba(0, 0, 0, 0.9), 0 2px 6px -2px rgba(0, 0, 0, 0.5);
+}
+
+/* Grão fino por cima de tudo: tira o "chapado" do preto */
+.lp::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Seções sem régua dura entre elas: o ritmo vem do espaço */
+.lp > section,
+.lp > div > section {
+  border-bottom-color: transparent !important;
+}
+
+/* Superfícies principais (cartões) */
+.lp :is(section, footer) [class*='bg-[#161616]']:not(.absolute):not(.fb-card) {
+  border-radius: var(--r-lg);
+  border-color: var(--lp-hairline);
+  background-image: var(--lp-surface);
+  box-shadow: var(--lp-shine), var(--lp-shadow);
+  overflow: clip;
+}
+
+/* Superfícies internas (painéis dentro de cartão, linhas, chips escuros) */
+.lp :is(section, footer) div[class*='bg-[#101010]']:not(.absolute):not(section):not([class*='min-h-screen']),
+.lp :is(section, footer) [class*='bg-[#1F1F1F]']:not(.absolute),
+.lp :is(section, footer) [class*='bg-[#121212]']:not(.absolute) {
+  border-radius: var(--r-md);
+}
+
+/* Cabeçalho do painel do hero acompanha o raio do cartão */
+.lp [class*='bg-[#121212]'][class*='border-b'] {
+  border-radius: 0;
+}
+
+/* Botões: cápsula */
+.lp .btn-kinetic-primary,
+.lp .btn-kinetic-secondary,
+.lp .btn-tactile,
+.lp button[class*='bg-[#CCFF00]'] {
+  border-radius: var(--r-pill);
+}
+
+.lp .btn-kinetic-primary {
+  box-shadow: 0 10px 30px -12px rgba(204, 255, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.lp .btn-kinetic-secondary {
+  background-color: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(10px);
+}
+
+/* Selos e etiquetas pequenas (px-2 / px-2.5 / px-3 com fundo) viram pílula */
+.lp :is(span, div)[class*='px-2'][class*='py-0.5'],
+.lp :is(span, div)[class*='px-2'][class*='py-1'],
+.lp :is(span, div)[class*='px-2.5'][class*='py-1'],
+.lp div[class*='px-3'][class*='py-1'][class*='inline-flex'] {
+  border-radius: var(--r-pill);
+}
+
+/* Tabela do comparativo: cabeçalho com respiro, linhas mais leves */
+.lp table th,
+.lp table td {
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+
+/* Inputs */
+.lp input:not([type='range']),
+.lp select,
+.lp textarea {
+  border-radius: var(--r-sm);
+}
+
+/* Planos: cartões soltos; o recomendado ganha borda limão em degradê e brilho */
+.lp .plan-card {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--lp-hairline);
+  background-image: var(--lp-surface);
+  box-shadow: var(--lp-shine), var(--lp-shadow);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+
+.lp .plan-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.lp .plan-card--hot {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, #1c1f12 0%, #141414 55%) padding-box,
+    linear-gradient(180deg, rgba(204, 255, 0, 0.75), rgba(204, 255, 0, 0.08) 60%) border-box;
+  box-shadow: 0 30px 80px -40px rgba(204, 255, 0, 0.35), var(--lp-shine);
+}
+
+@media (min-width: 1024px) {
+  .lp .plan-card--hot {
+    transform: translateY(-12px);
+  }
+  .lp .plan-card--hot:hover {
+    transform: translateY(-16px);
+  }
+}
+
+/* Box de prêmios (planos Titan e Olympus): vitrine + miniaturas */
+.lp .prize-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: #e9e9ed; /* mesmo fundo dos mockups: emenda sem borda */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 20px 40px -24px rgba(0, 0, 0, 0.9);
+}
+
+.lp .prize-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.45s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp .prize-img.is-on {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.lp .prize-thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp .prize-thumb {
+  width: 100%;
+  display: grid;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #8e8e93;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  transition: color 0.2s ease;
+}
+
+.lp .prize-thumb img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: var(--r-sm);
+  background: #e9e9ed;
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 0.2s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.lp .prize-thumb:hover,
+.lp .prize-thumb.is-on {
+  color: #fff;
+}
+
+.lp .prize-thumb:hover img,
+.lp .prize-thumb.is-on img {
+  outline-color: #ccff00;
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp .prize-img,
+  .lp .prize-thumb img {
+    transition: none;
+  }
+}
+
+/* seção focada pela rolagem suave do menu: sem contorno (o foco é só para leitor de tela) */
+.lp section[tabindex='-1']:focus,
+.lp section[tabindex='-1']:focus-visible,
+main.lp:focus-visible {
+  outline: none !important;
+}
+
+/* ---------- Relatório do mês: impressão / Salvar como PDF ---------- */
+.rp-only { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: #fff !important; }
+  body * { visibility: hidden !important; }
+  #report-print, #report-print * { visibility: visible !important; }
+  #report-print {
+    position: absolute; left: 0; top: 0; width: 100%;
+    color: #111 !important;
+  }
+  #report-print .rp-hide { display: none !important; }
+  #report-print .rp-only { display: inline !important; }
+  #report-print .rp-card {
+    background: #fff !important;
+    border: 1px solid #ddd !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  #report-print .text-white, #report-print h1, #report-print h2 { color: #111 !important; }
+  #report-print [class*='text-[var(--g-mut)]'] { color: #555 !important; }
+  #report-print .divide-white\/\[0\.06\] > * + * { border-color: #e5e5e5 !important; }
+  /* gráficos: no papel o verde-limão some, então imprime em verde escuro */
+  #report-print .chart-line { stroke: #3f6212 !important; }
+  #report-print .chart-dot { fill: #3f6212 !important; }
+  #report-print .chart-label { fill: #333 !important; }
+  #report-print .chart-axis { stroke: #ccc !important; }
+  #report-print figure.rp-card { background: #fff !important; }
+}

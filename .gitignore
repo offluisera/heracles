@@ -1,0 +1,32 @@
+# dependências e builds
+node_modules/
+functions/node_modules/
+dist/
+coverage/
+
+# segredos (nunca no git)
+.env
+.env.*
+!.env.example
+functions/.env
+functions/.env.*
+!functions/.env.example
+*adminsdk*.json
+*-service-account*.json
+
+# firebase local
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+ui-debug.log*
+
+# arquivos compactados soltos
+*.zip
+*.rar
+
+# editor / sistema
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/settings.local.json

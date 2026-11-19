@@ -1,0 +1,75 @@
+/* src/styles/gym-theme.css - Tokens de Design Dashboard V28 */
+.gym-theme {
+  /* superfícies = paleta do sistema */
+  --g-page: #101010;
+  --g-bg: #161616;
+  --g-card: #1F1F1F;
+  --g-ink: #F4F4F0;
+  --g-mut: #A1A1A6;
+  --g-line: rgba(255, 255, 255, 0.09);
+
+  /* marca */
+  --g-neon: #CCFF00;
+  --g-obs: #101010;
+  --g-frame: linear-gradient(155deg, #DBFF3D, #CCFF00 55%, #B4E600);
+  --g-side-ink: #101010; /* texto da barra lateral (sobre o frame neon) */
+
+  /* semáforo: SÓ para estado (em dia / vencendo / atrasado) */
+  --g-ok: #22C55E;
+  --g-warn: #F59E0B;
+  --g-bad: #EF4444;
+  --g-warn-bg: #2B2214;
+  --g-series-2: #A1A1A6; /* despesas / segunda série */
+  --g-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+
+  --g-radius-card: 20px;
+  --g-radius-panel: 28px;
+  --g-radius-frame: 36px;
+  --g-focus: #CCFF00;
+
+  color-scheme: dark;
+  font-family: 'Montserrat', 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: var(--g-ink);
+}
+
+.gym-frame {
+  background: var(--g-frame);
+  border-radius: var(--g-radius-frame);
+}
+
+.gym-panel {
+  background: var(--g-bg);
+  border-radius: var(--g-radius-panel);
+}
+
+.gym-card {
+  background: var(--g-card);
+  border-radius: var(--g-radius-card);
+  box-shadow: var(--g-shadow);
+  padding: 18px 20px;
+}
+
+.gym-theme :focus-visible {
+  outline: 2px solid var(--g-focus);
+  outline-offset: 2px;
+}
+
+.gym-side :focus-visible {
+  outline-color: var(--g-obs);
+}
+
+/* Scrollbar discreta para listas e tabelas */
+.gym-theme ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.gym-theme ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.gym-theme ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+}
+.gym-theme ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}

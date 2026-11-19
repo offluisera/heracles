@@ -1,0 +1,496 @@
+/* src/components/landing/phone-scroll.css
+   Cena do celular (ph-*): mesmo fluxo e linguagem visual do NotebookScroll. */
+
+/* ============ Cena de scroll ============ */
+.ph-scene {
+  position: relative;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #101010;
+}
+
+/* O pin é feito por JS (PhoneScroll.jsx): overflow-x:hidden do body quebra position:sticky */
+.ph-stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: #101010;
+}
+
+/* Conjunto celular + app: é ele que se afasta/inclina */
+.ph-dev {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.ph-glow {
+  position: absolute;
+  inset: 0;
+  opacity: var(--glow, 0.35);
+  pointer-events: none;
+  background: radial-gradient(ellipse 30% 46% at 50% 52%, rgba(204, 255, 0, 0.13), transparent 70%);
+}
+
+/* Celular com a tela vazada (frames WebP com alpha) — fica NA FRENTE do app */
+.ph-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* App do aluno real, projetado nos 4 cantos da tela (matrix3d via JS) — fica ATRÁS do celular */
+.ph-app {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 1;
+  transform-origin: 0 0;
+  opacity: 0;
+  pointer-events: none;
+  background: #101010;
+  backface-visibility: hidden;
+}
+
+.ph-app iframe {
+  display: block;
+  border: 0;
+  background: #101010;
+  pointer-events: none;
+}
+
+/* ============ Intro ============ */
+.ph-intro {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 7vh;
+  text-align: center;
+  padding: 0 24px;
+  pointer-events: none;
+  will-change: opacity, transform;
+  z-index: 20;
+}
+
+.ph-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ccff00;
+}
+
+.ph-title {
+  margin: 10px 0 0;
+  font-family: 'Big Shoulders Display', system-ui, sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  font-size: clamp(40px, 6.8vw, 96px);
+  line-height: 0.95;
+  color: #fff;
+  text-shadow: 0 6px 40px rgba(0, 0, 0, 0.6);
+}
+
+.ph-hint {
+  margin-top: 18px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8e8e93;
+}
+
+.ph-hint i {
+  display: block;
+  width: 1px;
+  height: 32px;
+  margin: 10px auto 0;
+  background: linear-gradient(#ccff00, transparent);
+  animation: ph-drop 1.7s ease-in-out infinite;
+}
+
+@keyframes ph-drop {
+  0% { transform: scaleY(0); transform-origin: top; }
+  50% { transform: scaleY(1); transform-origin: top; }
+  51% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; }
+}
+
+/* ============ Texto "Experiência do aluno" (à direita) ============ */
+.ph-copy {
+  position: absolute;
+  top: calc(50% - 22px); /* desconta a barra de progresso */
+  transform: translateY(-50%);
+  width: min(540px, 46vw);
+  max-height: calc(100vh - 120px);
+  right: clamp(24px, 5vw, 96px);
+  color: #f4f4f0;
+  font-family: 'Instrument Sans', 'Montserrat', system-ui, sans-serif;
+  z-index: 25;
+}
+
+.ph-c-eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ccff00;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ph-c-eyebrow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ccff00;
+}
+
+.ph-c-title {
+  margin: 0;
+  font-family: 'Big Shoulders Display', system-ui, sans-serif;
+  font-weight: 900;
+  /* escala pela largura E pela altura (notebooks baixos) */
+  font-size: clamp(28px, min(4.4vw, 8.2vh), 68px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.ph-c-title .ln {
+  display: block;
+  overflow: hidden;
+  /* folga em cima: não corta acento (Á, Ú) */
+  padding-top: 0.18em;
+  margin-top: -0.18em;
+}
+
+.ph-c-title .ln > span {
+  display: inline-block;
+  transform-origin: left bottom;
+}
+
+.ph-c-title em {
+  font-style: normal;
+  color: #ccff00;
+}
+
+.ph-c-lead {
+  margin: clamp(8px, 1.8vh, 14px) 0 clamp(12px, 3vh, 24px);
+  font-size: clamp(13px, min(1.1vw, 2.1vh), 16px);
+  line-height: 1.5;
+  color: #8e8e93;
+  max-width: 480px;
+}
+
+.ph-steps {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 28px;
+  display: grid;
+  gap: clamp(0px, 1vh, 10px);
+}
+
+.ph-rail {
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  bottom: 12px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  transform-origin: top;
+}
+
+.ph-step {
+  position: relative;
+  opacity: 0.42;
+  transition: opacity 0.35s ease;
+}
+
+.ph-step.is-on,
+.ph-step.is-all {
+  opacity: 1;
+}
+
+.ph-step-in {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: clamp(5px, 1vh, 8px) 12px;
+  border-radius: 10px;
+  transition: background-color 0.2s ease;
+}
+
+.ph-step-in[role='button'] {
+  cursor: pointer;
+}
+
+.ph-step-in[role='button']:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.ph-step .n {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #181818;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #8e8e93;
+  font-family: 'Big Shoulders Display', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ph-step.is-on .n {
+  background: #ccff00;
+  color: #101010;
+  border-color: #ccff00;
+  box-shadow: 0 0 16px rgba(204, 255, 0, 0.4);
+}
+
+.ph-step h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+
+.ph-step p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #8e8e93;
+  max-height: 4.5em;
+  overflow: hidden;
+  transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.4s ease;
+}
+
+.ph-step.is-on p {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* ============ Progresso no rodapé ============ */
+.ph-bar {
+  position: absolute;
+  left: clamp(16px, 4vw, 48px);
+  right: clamp(16px, 4vw, 48px);
+  bottom: clamp(16px, 2.8vh, 32px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.ph-bar-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8e8e93;
+  white-space: nowrap;
+}
+
+.ph-prog-track {
+  flex: 1;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.ph-prog-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #ccff00;
+  transform: scaleX(0);
+  transform-origin: left;
+  box-shadow: 0 0 10px rgba(204, 255, 0, 0.6);
+  will-change: transform;
+}
+
+.ph-prog-num {
+  font-family: 'Big Shoulders Display', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #ccff00;
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============ Versão empilhada (celular / reduced-motion) ============ */
+.ph-s {
+  padding: 72px 16px 80px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: #101010;
+  overflow: hidden;
+}
+
+.ph-s-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+}
+
+.ph-s-dev {
+  width: min(320px, 78vw);
+}
+
+.ph-s-box {
+  position: relative;
+  width: 100%;
+}
+
+.ph-s-box .ph-app {
+  opacity: 1;
+}
+
+.ph-s-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ph-s .ph-copy {
+  position: relative;
+  top: auto;
+  right: auto;
+  transform: none;
+  width: 100%;
+  max-width: 540px;
+}
+
+@media (min-width: 1024px) {
+  .ph-s-grid {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+/* ============ Telas baixas / estreitas (cena desktop) ============ */
+/* Pouca altura: só o passo ativo mostra a descrição */
+@media (max-height: 820px) {
+  .ph-stage .ph-step:not(.is-on) p {
+    max-height: 0;
+    margin-top: 0;
+    opacity: 0;
+  }
+  .ph-stage .ph-step h3 {
+    font-size: 15px;
+  }
+}
+
+@media (max-height: 620px) {
+  .ph-stage .ph-c-lead {
+    display: none;
+  }
+  .ph-stage .ph-c-title {
+    margin-bottom: 14px;
+  }
+  .ph-intro {
+    top: 4vh;
+  }
+}
+
+/* Tablet: texto um pouco mais largo, rótulo da barra some */
+@media (max-width: 1099px) {
+  .ph-stage .ph-copy {
+    width: 50vw;
+    right: 20px;
+  }
+  .ph-stage .ph-steps {
+    padding-left: 22px;
+  }
+  .ph-stage .ph-step-in {
+    padding-left: 8px;
+    padding-right: 8px;
+    gap: 10px;
+  }
+  .ph-bar-label {
+    display: none;
+  }
+}
+
+/* ============ Rótulo ligado (estilo Dropset): linha do passo até a tela ============ */
+.ph-probe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.ph-link {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 24;
+  pointer-events: none;
+  overflow: visible;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.ph-link-line {
+  fill: none;
+  stroke: #ccff00;
+  stroke-width: 1.25;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  filter: drop-shadow(0 0 4px rgba(204, 255, 0, 0.45));
+}
+
+.ph-link-dot {
+  fill: #ccff00;
+}
+
+.ph-link-ring {
+  fill: none;
+  stroke: #ccff00;
+  stroke-width: 1.5;
+  transform-origin: 0 0;
+  animation: ph-ring 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ph-ring {
+  0% { transform: scale(0.5); opacity: 0.9; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* passo ativo em cartão suave (mesma linguagem do notebook) */
+.ph-step-in {
+  border-radius: 14px;
+  border: 1px solid transparent;
+}
+
+.ph-step.is-on .ph-step-in {
+  background: rgba(204, 255, 0, 0.06);
+  border-color: rgba(204, 255, 0, 0.24);
+}

@@ -1,0 +1,199 @@
+rules_version = '2';
+// Regras para o login real (Firebase Auth), compatíveis com o plano Spark.
+// O perfil fica em users/{uid} (escrito pelo painel master ou pelas Functions, se o Blaze for ligado):
+//   role: 'super_admin' | 'gym_admin' | 'instructor' | 'student'
+//   academy_id: id da academia (null para o master)
+//   student_id: id da ficha do aluno (só para role 'student')
+//   active: false bloqueia tudo
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function profile() { return get(profilePath()).data; }
+    function hasProfile() {
+      return signedIn() && exists(profilePath()) && profile().get('active', true) != false;
+    }
+    function role() { return profile().role; }
+    function isMaster() { return hasProfile() && role() == 'super_admin'; }
+    function inAcademy(id) { return hasProfile() && profile().get('academy_id', null) == id; }
+    function isStaff(id) {
+      return inAcademy(id) && (role() == 'gym_admin' || role() == 'instructor');
+    }
+    function isDirector(id) { return inAcademy(id) && role() == 'gym_admin'; }
+    function isStudent(academyId, studentId) {
+      return inAcademy(academyId) && role() == 'student'
+        && profile().get('student_id', null) == studentId;
+    }
+
+    // ---------- site público ----------
+    match /cms/{doc} { allow read: if true; allow write: if isMaster(); }
+    match /cms_gallery/{doc} { allow read: if true; allow write: if isMaster(); }
+
+    // ---------- comunicados do master para as academias ----------
+    match /announcements/{id} {
+      allow read: if isMaster() || (hasProfile() && role() != 'student');
+      allow write: if isMaster();
+    }
+
+    // ---------- funil: pedidos de demonstração do site ----------
+    // o visitante (sem login) só cria, com campos fixos e tamanhos limitados; só o master lê e mexe
+    match /leads/{id} {
+      allow read, update, delete: if isMaster();
+      allow create: if request.resource.data.keys().hasOnly(['id', 'name', 'gym_name', 'city_state', 'students_count', 'phone', 'plan_interest', 'status', 'created_at'])
+        && request.resource.data.id == id
+        && request.resource.data.status == 'new'
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 80
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 8 && request.resource.data.phone.size() <= 20
+        && request.resource.data.gym_name is string && request.resource.data.gym_name.size() <= 80
+        && request.resource.data.city_state is string && request.resource.data.city_state.size() <= 80
+        && request.resource.data.students_count is string && request.resource.data.students_count.size() <= 80
+        && request.resource.data.plan_interest is string && request.resource.data.plan_interest.size() <= 80
+        && request.resource.data.created_at is string && request.resource.data.created_at.size() <= 40;
+    }
+
+    // ---------- catálogo global (exercícios e fichas modelo) ----------
+    match /catalog_exercises/{id} { allow read: if hasProfile(); allow write: if isMaster(); }
+    match /catalog_templates/{id} { allow read: if hasProfile(); allow write: if isMaster(); }
+
+    // ---------- perfis de acesso ----------
+    match /users/{uid} {
+      allow read: if isMaster() || (signedIn() && request.auth.uid == uid)
+        || (resource.data.role == 'student' && isStaff(resource.data.academy_id));
+      // master cria qualquer perfil; a equipe da academia só cria acesso de aluno da própria academia
+      allow create: if isMaster()
+        || (request.auth.uid != uid
+            && request.resource.data.role == 'student'
+            && isStaff(request.resource.data.academy_id));
+      allow update: if isMaster()
+        // a própria pessoa só registra o último acesso e o aceite dos termos (LGPD)
+        || (signedIn() && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last_login_at', 'terms_version', 'terms_accepted_at', 'health_consent']))
+        || (resource.data.role == 'student'
+            && isStaff(resource.data.academy_id)
+            && request.resource.data.role == 'student'
+            && request.resource.data.academy_id == resource.data.academy_id);
+      allow delete: if isMaster();
+    }
+
+    // ---------- registro de ações do painel master ----------
+    match /audit_log/{id} {
+      allow read: if isMaster();
+      allow create: if isMaster()
+        && request.resource.data.actor_id == request.auth.uid;
+      // limpeza do registro antigo (feita pelo painel master)
+      allow delete: if isMaster();
+      allow update: if false;
+    }
+
+    // ---------- faturas do SaaS (licença das academias) ----------
+    match /saas_invoices/{id} {
+      allow read: if isMaster() || isDirector(resource.data.academy_id);
+      allow create, update, delete: if isMaster();
+    }
+
+    // tentativas de login do aluno: só as Functions mexem (Blaze)
+    match /login_attempts/{id} { allow read, write: if false; }
+
+    // ---------- academias ----------
+    match /academies/{academyId} {
+      allow read: if isMaster() || inAcademy(academyId);
+      allow create, delete: if isMaster();
+      // diretor edita dados da própria academia, mas nunca plano, valor, vencimento ou status
+      allow update: if isMaster()
+        || (isDirector(academyId)
+            && !request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAny(['saas_plan', 'monthly_fee', 'due_date', 'status', 'billing_customer_id', 'prize_box_status']));
+
+      match /students/{studentId} {
+        allow read: if isMaster() || isStaff(academyId) || isStudent(academyId, studentId);
+        allow create, delete: if isMaster() || isStaff(academyId);
+        // aluno: pede nova ficha ou conclui treino (ofensiva sobe de 1 em 1);
+        // nunca altera vencimento, plano ou PIN
+        allow update: if isMaster() || isStaff(academyId)
+          || (isStudent(academyId, studentId)
+              && request.resource.data.diff(resource.data).affectedKeys()
+                   .hasOnly(['workout_request', 'streak_count', 'last_workout_at', 'pin_password', 'reminder_opt', 'data_deletion_requested_at', 'health_consent', 'month_goal', 'ranking_opt_in', 'classes_booked'])
+              && request.resource.data.get('streak_count', 0) <= resource.data.get('streak_count', 0) + 1
+              && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['pin_password'])
+                  || request.resource.data.pin_password.matches('^[0-9]{6}$')));
+      }
+
+      match /workout_sheets/{id} {
+        allow read: if isMaster() || isStaff(academyId)
+                    || (resource.data.get('is_template', false) == true && inAcademy(academyId))
+                    || (resource.data.get('student_id', null) != null
+                        && isStudent(academyId, resource.data.student_id));
+        allow write: if isMaster() || isStaff(academyId);
+        // aluno ajusta a carga na própria ficha
+        allow create, update: if request.resource.data.get('student_id', null) != null
+          && isStudent(academyId, request.resource.data.student_id)
+          && request.resource.data.get('is_template', false) == false
+          && request.resource.data.academy_id == academyId
+          && (resource == null || resource.data.student_id == request.resource.data.student_id);
+      }
+
+      // histórico de treinos: o aluno grava e lê os próprios
+      match /workout_logs/{id} {
+        allow read: if isStudent(academyId, resource.data.student_id);
+        allow create: if isStudent(academyId, request.resource.data.student_id);
+      }
+
+      // avaliações físicas: o aluno lê as próprias
+      match /assessments/{id} {
+        allow read: if isStudent(academyId, resource.data.student_id);
+      }
+
+      // planos que a academia vende: equipe lê; só diretor e master editam
+      match /plans/{id} {
+        allow read: if isMaster() || isStaff(academyId);
+        allow write: if isMaster() || isDirector(academyId);
+      }
+
+      // aulas coletivas: todo mundo da academia vê a grade; a equipe edita (regra geral abaixo)
+      match /classes/{id} {
+        allow read: if isMaster() || inAcademy(academyId);
+      }
+
+      // reservas: a academia vê as vagas; o aluno cria e cancela só a própria (id = aula_data_aluno)
+      match /class_bookings/{id} {
+        allow read: if isMaster() || inAcademy(academyId);
+        allow create: if isStudent(academyId, request.resource.data.student_id)
+          && id == request.resource.data.class_id + '_' + request.resource.data.date + '_' + request.resource.data.student_id
+          && request.resource.data.keys().hasOnly(['id', 'academy_id', 'class_id', 'class_name', 'date', 'start', 'student_id', 'student_name', 'created_at'])
+          && request.resource.data.academy_id == academyId
+          && exists(/databases/$(database)/documents/academies/$(academyId)/classes/$(request.resource.data.class_id));
+        allow delete: if isStudent(academyId, resource.data.student_id);
+      }
+
+      // ranking do mês (só quem quis participar): todos da academia veem; o aluno grava só a própria linha
+      // e, no mesmo mês, só pode somar 1 treino por vez
+      match /ranking/{sid} {
+        allow read: if isMaster() || inAcademy(academyId);
+        allow create, update: if isStudent(academyId, sid)
+          && request.resource.data.keys().hasOnly(['id', 'academy_id', 'student_id', 'name', 'month_key', 'workouts', 'streak', 'opt_in', 'updated_at'])
+          && request.resource.data.id == sid
+          && request.resource.data.student_id == sid
+          && request.resource.data.academy_id == academyId
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.month_key is string && request.resource.data.month_key.size() == 7
+          && request.resource.data.workouts is int && request.resource.data.workouts >= 0 && request.resource.data.workouts <= 62
+          && (resource == null
+              || resource.data.month_key != request.resource.data.month_key
+              || request.resource.data.workouts <= resource.data.workouts + 1);
+        allow delete: if isStudent(academyId, sid);
+      }
+
+      // entradas na recepção: o aluno vê as próprias
+      match /checkins/{id} {
+        allow read: if isStudent(academyId, resource.data.student_id);
+      }
+
+      // pagamentos, despesas e demais subcoleções da operação (planos à parte)
+      match /{sub}/{docId} {
+        allow read: if isMaster() || isStaff(academyId);
+        allow write: if isMaster() || (isStaff(academyId) && sub != 'plans');
+      }
+    }
+  }
+}

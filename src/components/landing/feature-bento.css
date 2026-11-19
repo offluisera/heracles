@@ -1,0 +1,367 @@
+/* src/components/landing/feature-bento.css
+   Cartões de recurso (estilo Dropset na paleta HERACLES).
+   Loops só rodam com [data-play] (seção na tela) e nunca com reduced-motion. */
+
+.fb-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 340px;
+  padding: 28px;
+  border-radius: var(--r-lg, 28px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, #181818 0%, #131313 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 40px 80px -48px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+
+.fb-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.13);
+}
+
+/* luz limão no canto, só no hover */
+.fb-card::before {
+  content: '';
+  position: absolute;
+  inset: -40% -20% auto auto;
+  width: 60%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgba(204, 255, 0, 0.1), transparent);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.fb-card:hover::before {
+  opacity: 1;
+}
+
+.fb-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 12px;
+  row-gap: 6px;
+  align-items: center;
+}
+
+.fb-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(204, 255, 0, 0.3);
+  background: rgba(204, 255, 0, 0.08);
+  color: #ccff00;
+}
+
+.fb-title {
+  margin: 0;
+  font-family: 'Big Shoulders Display', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(26px, 2.2vw, 34px);
+  line-height: 1;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.fb-text {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #8e8e93;
+  max-width: 44ch;
+}
+
+.fb-visual {
+  margin-top: auto;
+  padding: 16px;
+  border-radius: var(--r-md, 18px);
+  background: #0e0e0e;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
+}
+
+.fb-card:hover .fb-visual {
+  transform: translateY(-2px);
+  border-color: rgba(204, 255, 0, 0.18);
+}
+
+/* ---------- linhas de aluno (semáforo) ---------- */
+.fb-list {
+  display: grid;
+  gap: 8px;
+}
+
+.fb-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-left-width: 3px;
+  border-radius: 12px;
+}
+
+.fb-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 800;
+  background: #1f1f1f;
+  color: #fff;
+}
+
+.fb-note {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fb-pill {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fb-ok { border-left-color: #22c55e; }
+.fb-ok .fb-note { color: #22c55e; }
+.fb-ok .fb-pill { background: rgba(34, 197, 94, 0.12); color: #22c55e; }
+.fb-warn { border-left-color: #f59e0b; }
+.fb-warn .fb-note { color: #f59e0b; }
+.fb-warn .fb-pill { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+.fb-bad { border-left-color: #ef4444; }
+.fb-bad .fb-note { color: #ef4444; }
+.fb-bad .fb-pill { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+
+/* troca A -> B (mesmo lugar, sem pular layout) */
+.fb-swap {
+  display: grid;
+}
+
+.fb-swap > * {
+  grid-area: 1 / 1;
+}
+
+.fb-swap-inline {
+  display: inline-grid;
+  justify-items: end;
+}
+
+.fb-swap-b {
+  opacity: 0;
+}
+
+/* ---------- baixa PIX ---------- */
+.fb-pix {
+  display: grid;
+  gap: 14px;
+}
+
+.fb-pix-btn {
+  position: relative;
+  min-height: 44px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #ccff00;
+  box-shadow: 0 10px 24px -12px rgba(204, 255, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  color: #101010;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.fb-pix-btn > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fb-pix-done {
+  opacity: 0;
+}
+
+/* ---------- radar ---------- */
+.fb-radar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #161616;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.fb-radar-dot {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+.fb-radar-dot::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid #f59e0b;
+  opacity: 0;
+}
+
+.fb-wa {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(34, 197, 94, 0.12);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+/* ---------- DRE ---------- */
+.fb-bars {
+  height: 110px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.fb-bar {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.fb-bar i {
+  flex: 1;
+  display: block;
+  border-radius: 4px 4px 1px 1px;
+  transform-origin: bottom;
+}
+
+.fb-bar-r { background: #ccff00; }
+.fb-bar-d { background: rgba(255, 255, 255, 0.22); }
+
+/* ---------- ficha ---------- */
+.fb-sheet {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  color: #fff;
+}
+
+.fb-ex {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.fb-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: transparent;
+}
+
+/* ================= loops (só com a seção na tela) ================= */
+@media (prefers-reduced-motion: no-preference) {
+  .fb[data-play] .fb-swap-a { animation: fb-out 4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+  .fb[data-play] .fb-swap-b { animation: fb-in 4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+
+  .fb[data-play] .fb-pix-btn { animation: fb-press 4s ease infinite; }
+  .fb[data-play] .fb-pix-label { animation: fb-out 4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+  .fb[data-play] .fb-pix-done { animation: fb-in 4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+
+  .fb[data-play] .fb-radar-dot::after { animation: fb-ping 2.5s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+  .fb[data-play] .fb-bar i { animation: fb-grow 4s cubic-bezier(0.22, 1, 0.36, 1) infinite; animation-delay: calc(var(--i, 0) * 80ms); }
+  .fb[data-play] .fb-bar-d { animation-delay: calc(var(--i, 0) * 80ms + 120ms); }
+
+  .fb[data-play] .fb-check { animation: fb-tick 4s ease infinite; animation-delay: calc(var(--i, 0) * 600ms); }
+}
+
+/* quando não roda, mostra o estado final (nada fica escondido) */
+@media (prefers-reduced-motion: reduce) {
+  .fb-swap-a { opacity: 0; }
+  .fb-swap-b { opacity: 1; }
+  .fb-pix-label { opacity: 0; }
+  .fb-pix-done { opacity: 1; }
+  .fb-check { background: #ccff00; border-color: #ccff00; color: #101010; }
+}
+
+/* A some em 40%, volta em 95% */
+@keyframes fb-out {
+  0%, 38% { opacity: 1; transform: translateY(0); }
+  45%, 90% { opacity: 0; transform: translateY(-6px); }
+  97%, 100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fb-in {
+  0%, 38% { opacity: 0; transform: translateY(6px); }
+  45%, 90% { opacity: 1; transform: translateY(0); }
+  97%, 100% { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes fb-press {
+  0%, 32% { transform: scale(1); }
+  36% { transform: scale(0.96); }
+  42%, 100% { transform: scale(1); }
+}
+
+@keyframes fb-ping {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes fb-grow {
+  0% { transform: scaleY(0.1); }
+  30%, 85% { transform: scaleY(1); }
+  100% { transform: scaleY(0.1); }
+}
+
+@keyframes fb-tick {
+  0%, 15% { background: transparent; border-color: rgba(255, 255, 255, 0.2); color: transparent; }
+  22%, 88% { background: #ccff00; border-color: #ccff00; color: #101010; }
+  100% { background: transparent; border-color: rgba(255, 255, 255, 0.2); color: transparent; }
+}
+
+/* celular/tablet: cartão empilhado cresce só com o conteúdo */
+@media (max-width: 1023px) {
+  .fb-card {
+    min-height: 0;
+    padding: 22px 18px;
+    gap: 20px;
+  }
+}

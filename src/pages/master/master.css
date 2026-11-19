@@ -1,0 +1,313 @@
+/* src/pages/master/master.css
+   Estilo do painel master na mesma linguagem da landing e do login:
+   cantos arredondados, superfície com luz no topo, botões em cápsula.
+   Tudo fica dentro de .ms (só o painel master). */
+
+.ms {
+  --ms-r-lg: 24px;
+  --ms-r-md: 16px;
+  --ms-r-sm: 12px;
+  --ms-line: rgba(255, 255, 255, 0.07);
+  --ms-surface: linear-gradient(180deg, #181818 0%, #131313 100%);
+  --ms-shine: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --ms-shadow: 0 30px 70px -45px rgba(0, 0, 0, 0.9);
+  background:
+    radial-gradient(60% 40% at 80% -10%, rgba(204, 255, 0, 0.05), transparent 70%),
+    #101010;
+}
+
+/* ---------- peças novas ---------- */
+.ms-card {
+  border-radius: var(--ms-r-lg);
+  border: 1px solid var(--ms-line);
+  background: var(--ms-surface);
+  box-shadow: var(--ms-shine), var(--ms-shadow);
+}
+
+.ms-side {
+  border-right: 1px solid var(--ms-line);
+  background: rgba(14, 14, 14, 0.6);
+}
+
+.ms-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #8e8e93;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ms-nav:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.ms-nav.is-on {
+  color: #101010;
+  background: #ccff00;
+  font-weight: 700;
+  box-shadow: 0 8px 22px -12px rgba(204, 255, 0, 0.7);
+}
+
+.ms-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.08);
+  color: #b8b8be;
+}
+
+.ms-nav.is-on .ms-count {
+  background: rgba(16, 16, 16, 0.15);
+  color: #101010;
+}
+
+.ms-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8e8e93;
+  border: 1px solid var(--ms-line);
+  white-space: nowrap;
+}
+
+.ms-chip.is-on {
+  color: #101010;
+  background: #ccff00;
+  border-color: #ccff00;
+}
+
+.ms-btn-primary,
+.ms-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.ms-btn-primary {
+  background: #ccff00;
+  color: #101010;
+  box-shadow: 0 10px 26px -14px rgba(204, 255, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.ms-btn-primary:hover {
+  background: #b8e600;
+}
+
+.ms-btn-ghost {
+  color: #e5e5ea;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--ms-line);
+}
+
+.ms-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.ms-btn-primary:active,
+.ms-btn-ghost:active {
+  transform: scale(0.97);
+}
+
+.ms-btn-primary:disabled,
+.ms-btn-ghost:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ms-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  color: #8e8e93;
+  border: 1px solid var(--ms-line);
+  background: rgba(255, 255, 255, 0.03);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.ms-icon-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.ms-menu {
+  padding: 6px;
+  border-radius: var(--ms-r-md);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(24, 24, 24, 0.96);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.9);
+}
+
+.ms-menu > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #fff;
+  text-align: left;
+}
+
+.ms-menu > *:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ms-menu .is-danger {
+  color: #fca5a5;
+}
+
+.ms-menu .is-danger:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* chave liga/desliga */
+.ms-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.ms-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.ms-switch input + span {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  transition: background-color 0.2s ease;
+}
+
+.ms-switch input + span::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ms-switch input:checked + span {
+  background: #ccff00;
+}
+
+.ms-switch input:checked + span::after {
+  transform: translateX(16px);
+  background: #101010;
+}
+
+.ms-switch input:focus-visible + span {
+  outline: 2px solid #ccff00;
+  outline-offset: 2px;
+}
+
+.ms-input:disabled {
+  opacity: 0.45;
+}
+
+/* ---------- telas antigas: arredonda sem reescrever cada classe ---------- */
+/* cartões e painéis */
+.ms main [class*='bg-[#161616]']:not(.absolute):not(button):not(span),
+.ms [role='dialog'] > [class*='bg-[#161616]'] {
+  border-radius: var(--ms-r-lg);
+  border-color: var(--ms-line);
+  background-image: var(--ms-surface);
+  box-shadow: var(--ms-shine), var(--ms-shadow);
+}
+
+/* blocos internos */
+.ms main div[class*='bg-[#101010]']:not(.absolute),
+.ms main div[class*='bg-[#1F1F1F]']:not(.absolute),
+.ms main div[class*='bg-[#121212]']:not(.absolute) {
+  border-radius: var(--ms-r-md);
+}
+
+/* tabelas dentro de cartão não vazam pelos cantos */
+.ms main [class*='bg-[#161616]']:has(> table),
+.ms main [class*='overflow-x-auto'][class*='border'] {
+  overflow: clip;
+  border-radius: var(--ms-r-lg);
+}
+
+/* botões antigos viram cápsula */
+.ms main .btn-tactile,
+.ms [role='dialog'] .btn-tactile,
+.ms main button[class*='bg-[#CCFF00]'] {
+  border-radius: 999px;
+}
+
+/* selos e etiquetas */
+.ms main span[class*='px-2'][class*='py-0.5'],
+.ms main span[class*='px-2'][class*='py-1'],
+.ms main span[class*='px-1.5'][class*='py-0.5'] {
+  border-radius: 999px;
+}
+
+/* campos */
+.ms main input:not([type='checkbox']):not([type='radio']):not([type='range']),
+.ms main select,
+.ms main textarea,
+.ms [role='dialog'] input:not([type='checkbox']):not([type='radio']),
+.ms [role='dialog'] select,
+.ms [role='dialog'] textarea {
+  border-radius: var(--ms-r-sm);
+}
+
+/* títulos de bloco em caixa normal (eram MAIÚSCULAS gritando) */
+.ms main h2[class*='uppercase'],
+.ms main h3[class*='uppercase'] {
+  text-transform: none;
+  letter-spacing: -0.01em;
+  font-size: 15px;
+}
+
+/* rótulos pequenos em MAIÚSCULAS das telas antigas viram caixa normal */
+.ms main div[class*='text-[11px]'][class*='uppercase'],
+.ms main span[class*='text-[11px]'][class*='uppercase'],
+.ms main th[class*='uppercase'],
+.ms main tr[class*='uppercase'] {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
