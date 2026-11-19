@@ -35,7 +35,7 @@ export function readValidSession(currentStore) {
 }
 
 // Store vazio do login real: só configuração (planos, textos do site); o resto vem do Firestore
-export const ACADEMY_SCOPED = ['students', 'payments', 'expenses', 'workout_sheets', 'assessments', 'workout_logs', 'classes', 'class_bookings', 'checkins', 'products', 'coupons', 'ranking'];
+export const ACADEMY_SCOPED = ['students', 'payments', 'expenses', 'workout_sheets', 'assessments', 'workout_logs', 'classes', 'class_bookings', 'checkins', 'products', 'coupons', 'ranking', 'instructors'];
 // planos padrão (usados enquanto a academia não salvou os próprios)
 export const DEFAULT_PLANS = buildInitialSeedData().plans.map(({ academy_id, ...p }) => ({ ...p, is_default: true }));
 export const sortPlans = (list) => [...list].sort((a, b) => Number(a.duration_days) - Number(b.duration_days));

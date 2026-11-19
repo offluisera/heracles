@@ -1,11 +1,12 @@
 // Recepção: lê o QR do app do aluno (câmera ou leitor USB) ou busca pelo nome/CPF e mostra na hora se está em dia
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import jsQR from 'jsqr';
-import { Camera, CameraOff, Search, ScanLine, CheckCircle2, AlertTriangle, XCircle, LogIn } from 'lucide-react';
+import { Camera, CameraOff, Search, ScanLine, CheckCircle2, AlertTriangle, XCircle, LogIn, CalendarCheck } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
 import { useGymMetrics } from '../../hooks/useGymMetrics';
 import { parseCheckinPayload } from '../../utils/growth';
 import { formatBRL, formatDateBR, getTodayISO } from '../../utils/formatters';
+import { upcomingSessions } from '../../utils/classSchedule';
 
 const TONE = {
   ok: { color: '#22C55E', icon: CheckCircle2, title: 'Liberado' },
@@ -127,6 +128,11 @@ export default function CheckinPage() {
     .filter((c) => c.academy_id === academyId && String(c.at).slice(0, 10) === today)
     .sort((a, b) => String(b.at).localeCompare(String(a.at)));
   const blockedToday = todayList.filter((c) => c.blocked).length;
+  const todaySessions = upcomingSessions(
+    (store?.classes || []).filter((c) => c.academy_id === academyId),
+    (store?.class_bookings || []).filter((b) => b.academy_id === academyId),
+    1
+  );
 
   const r = result && !result.error ? result : null;
   const tone = r ? TONE[r.sem.paymentStatus] || TONE.ok : null;
@@ -162,6 +168,11 @@ export default function CheckinPage() {
                     <div className="text-[11px] text-[var(--g-mut)] mt-0.5">
                       {r.duplicate ? `Já tinha entrado às ${hhmm(r.checkin.at)} (não duplicou)` : `Entrada registrada às ${hhmm(r.checkin.at)}`}
                     </div>
+                    {r.classBooking && (
+                      <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-lg bg-[#CCFF00]/10 border border-[#CCFF00]/30 px-2 py-1 text-[11px] font-bold text-[#CCFF00]">
+                        <CalendarCheck className="w-3.5 h-3.5" /> Presença na aula: {r.classBooking.class_name} às {r.classBooking.start}
+                      </div>
+                    )}
                   </div>
                 </div>
                 {r.sem.paymentStatus === 'overdue' && isDirector && (
@@ -251,6 +262,35 @@ export default function CheckinPage() {
               </ul>
             )}
           </section>
+
+          {/* Aulas de hoje: reservas x presenças (a presença marca sozinha na entrada) */}
+          {todaySessions.length > 0 && (
+            <section className="rounded-3xl bg-[#161616] border border-white/[0.08] p-4 space-y-2">
+              <h2 className="text-sm font-extrabold text-white">Aulas de hoje</h2>
+              <ul className="divide-y divide-white/[0.06]">
+                {todaySessions.map((ss) => {
+                  const came = ss.booked.filter((b) => b.attended_at).length;
+                  return (
+                    <li key={ss.key} className="py-2 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-white truncate">{ss.cls.start} · {ss.cls.name}</span>
+                        <span className="shrink-0 num-tabular text-[var(--g-mut)]"><strong className="text-[#CCFF00]">{came}</strong>/{ss.booked.length} presentes</span>
+                      </div>
+                      {ss.booked.length > 0 && (
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {ss.booked.map((b) => (
+                            <span key={b.id} className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold ${b.attended_at ? 'bg-[#CCFF00]/15 text-[#CCFF00]' : 'bg-white/5 text-[var(--g-mut)]'}`}>
+                              {b.student_name}{b.attended_at ? ' ✓' : ''}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
 
           {/* Entradas de hoje */}
           <section className="rounded-3xl bg-[#161616] border border-white/[0.08] p-4 space-y-2">

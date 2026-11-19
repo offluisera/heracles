@@ -6,6 +6,17 @@ export const PLAN_LIMITS = { spartan: 150, titan: 500, olympus: null };
 export const PLAN_LABEL = { spartan: 'Spartan', titan: 'Titan', olympus: 'Olympus' };
 export const NEXT_PLAN = { spartan: 'titan', titan: 'olympus', olympus: null };
 
+// várias unidades com o mesmo login de dono: recurso do plano Olympus
+export const MULTI_UNIT_PLANS = ['olympus'];
+export function multiUnitError(primary, extraIds = []) {
+  if (!extraIds.length) return null;
+  if (!primary) return 'Escolha a academia principal.';
+  if (!MULTI_UNIT_PLANS.includes(planKey(primary))) {
+    return `Mais de uma unidade é do plano Olympus. ${primary.name} está no ${PLAN_LABEL[planKey(primary)]}.`;
+  }
+  return null;
+}
+
 export const planKey = (academy) => (PLAN_LIMITS[academy?.saas_plan] !== undefined ? academy.saas_plan : 'titan');
 
 export function planUsage(academy, activeCount) {

@@ -169,6 +169,8 @@ export function watchAuth(onSession) {
       role: profile.role,
       userId: user.uid,
       academyId: profile.academy_id || null,
+      // dono com mais de uma unidade (plano Olympus)
+      academyIds: [...new Set([profile.academy_id, ...(profile.academy_ids || [])].filter(Boolean))],
       studentId: profile.role === 'student' ? profile.student_id || null : null,
       name: profile.name || user.displayName || user.email || 'Usuário',
       email: user.email,

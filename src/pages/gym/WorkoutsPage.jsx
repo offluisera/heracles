@@ -19,6 +19,8 @@ import { normalizeExerciseName } from '../../lib/exerciseCatalog';
 import ExerciseCombobox from '../../components/gym/ExerciseCombobox';
 import { useGymMetrics } from '../../hooks/useGymMetrics';
 import { useGymMotion } from '../../hooks/useGymMotion';
+import { CYCLE_OPTIONS, cycleStatus, feelingSummary } from '../../utils/workoutCycle';
+import { formatDateBR } from '../../utils/formatters';
 
 export default function WorkoutsPage() {
   const {
@@ -26,6 +28,7 @@ export default function WorkoutsPage() {
     session,
     getStudentWorkoutSheet,
     saveStudentWorkoutSheet,
+    rotateStudentSheet,
     showToast,
   } = useHeracles();
   const metrics = useGymMetrics();
@@ -49,6 +52,9 @@ export default function WorkoutsPage() {
 
   const [searchStudent, setSearchStudent] = useState('');
   const [isSaving, setIsSaving] = useState(false);
+  const [cycleWeeks, setCycleWeeks] = useState(0);
+  const [autoRotate, setAutoRotate] = useState(true);
+  const [rotating, setRotating] = useState(false);
 
   const pageRef = useRef(null);
   useGymMotion(pageRef, [selectedStudentId, activeDiv]);
@@ -62,6 +68,8 @@ export default function WorkoutsPage() {
     if (existingSheet) {
       setSheetTitle(existingSheet.title || 'Ficha Personalizada');
       setSheetGoal(existingSheet.goal || 'Condicionamento & Força');
+      setCycleWeeks(existingSheet.is_template ? 0 : Number(existingSheet.cycle_weeks || 0));
+      setAutoRotate(existingSheet.auto_rotate !== false);
       setSheetDivisions({
         A: existingSheet.divisions?.A || [],
         B: existingSheet.divisions?.B || [],
@@ -73,6 +81,8 @@ export default function WorkoutsPage() {
       setSheetTitle('Ficha A/B/C/D');
       setSheetGoal('Hipertrofia');
       setSheetDivisions({ A: [], B: [], C: [], D: [], E: [] });
+      setCycleWeeks(0);
+      setAutoRotate(true);
     }
   }, [selectedStudentId, getStudentWorkoutSheet]);
 
@@ -133,6 +143,10 @@ export default function WorkoutsPage() {
         title: sheetTitle,
         goal: sheetGoal,
         divisions: sheetDivisions,
+        cycle_weeks: cycleWeeks,
+        auto_rotate: autoRotate,
+        // ligou o ciclo agora: começa a contar hoje
+        ...(cycleWeeks && !ownSheet?.cycle_weeks ? { cycle_start: new Date().toISOString().slice(0, 10) } : {}),
       });
     } catch (err) {
       showToast(err?.message || 'Não foi possível salvar a ficha.', 'error');
@@ -142,6 +156,23 @@ export default function WorkoutsPage() {
   };
 
   const requestStudents = metrics.students.filter((s) => s.workout_request);
+  // ficha própria do aluno (o ciclo só vale para ela, não para o modelo da academia)
+  const ownSheet = (store?.workout_sheets || []).find((w) => w.student_id === selectedStudentId && !w.is_template) || null;
+  const cycle = cycleStatus(ownSheet);
+  const feel = feelingSummary(store?.workout_logs || [], selectedStudentId);
+  const cycleOf = (sid) => cycleStatus((store?.workout_sheets || []).find((w) => w.student_id === sid && !w.is_template));
+  const rotateDue = metrics.students.filter((s) => cycleOf(s.id).due);
+  const rotateNow = async () => {
+    setRotating(true);
+    try {
+      const next = await rotateStudentSheet(selectedStudentId);
+      setSheetDivisions({ A: next.divisions?.A || [], B: next.divisions?.B || [], C: next.divisions?.C || [], D: next.divisions?.D || [], E: next.divisions?.E || [] });
+    } catch (err) {
+      showToast(err?.message || 'Não foi possível trocar.', 'error');
+    } finally {
+      setRotating(false);
+    }
+  };
 
   const filteredStudents = metrics.students.filter((s) =>
     !searchStudent.trim() ||
@@ -172,6 +203,11 @@ export default function WorkoutsPage() {
           </p>
         </div>
 
+        {rotateDue.length > 0 && (
+          <div className="px-3.5 py-1.5 rounded-2xl bg-[#F59E0B]/15 border border-[#F59E0B]/30 text-[#F59E0B] text-xs font-bold self-start sm:self-auto">
+            {rotateDue.length} {rotateDue.length === 1 ? 'ficha passou' : 'fichas passaram'} do ciclo
+          </div>
+        )}
         {requestStudents.length > 0 && (
           <div className="px-3.5 py-1.5 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/30 text-[#EF4444] text-xs font-bold flex items-center gap-2 self-start sm:self-auto">
             <span className="w-2 h-2 rounded-full bg-[#EF4444] animate-pulse" />
@@ -224,6 +260,11 @@ export default function WorkoutsPage() {
                     </div>
                   </div>
 
+                  {!stu.workout_request && cycleOf(stu.id).due && (
+                    <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-full ${isSelected ? 'bg-[#101010] text-[#F59E0B]' : 'bg-[#F59E0B] text-[#101010]'}`}>
+                      Trocar
+                    </span>
+                  )}
                   {stu.workout_request && (
                     <span
                       className={`text-[9px] font-black px-1.5 py-0.5 rounded-full ${
@@ -267,6 +308,62 @@ export default function WorkoutsPage() {
                   <Check className="w-4 h-4 stroke-[3]" />
                   <span>{isSaving ? 'Salvando...' : 'Salvar Ficha'}</span>
                 </button>
+              </div>
+
+              {/* Como o aluno sente o treino */}
+              {feel.total > 0 && (
+                <div className={`p-3 rounded-2xl border text-xs ${feel.tip ? 'bg-[#CCFF00]/[0.06] border-[#CCFF00]/25' : 'bg-[#101010] border-white/[0.06]'}`}>
+                  <span className="font-extrabold text-white">Últimos treinos: </span>
+                  <span className="text-[var(--g-mut)]">{feel.easy} fácil · {feel.total - feel.easy - feel.hard} na medida · {feel.hard} difícil</span>
+                  {feel.tip && <div className="mt-1 font-bold text-[#CCFF00]">{feel.tip}</div>}
+                </div>
+              )}
+
+              {/* Ciclo da ficha: troca a cada 6–8 semanas */}
+              <div className="p-3.5 bg-[#101010] rounded-2xl border border-white/[0.06] space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <span className="text-xs font-extrabold uppercase text-[#CCFF00] flex items-center gap-1.5">
+                      <Layers className="w-3.5 h-3.5" /> Ciclo da ficha
+                    </span>
+                    <p className="text-[11px] text-[var(--g-mut)] mt-0.5">
+                      {cycle.enabled
+                        ? cycle.due
+                          ? `Fase ${cycle.phase} terminou em ${formatDateBR(cycle.endsAt)}.${cycle.auto ? ' Troca sozinha quando o aluno abrir o app.' : ''}`
+                          : `Fase ${cycle.phase} · troca em ${formatDateBR(cycle.endsAt)} (${cycle.daysLeft} dias)`
+                        : 'Sem troca programada. Escolha de quantas em quantas semanas a ficha muda.'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {CYCLE_OPTIONS.map((w) => (
+                      <button
+                        key={w}
+                        type="button"
+                        onClick={() => setCycleWeeks(w)}
+                        aria-pressed={cycleWeeks === w}
+                        className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold border ${cycleWeeks === w ? 'bg-[#CCFF00] text-[#101010] border-[#CCFF00]' : 'bg-[#1F1F1F] text-white border-white/10 hover:bg-white/10'}`}
+                      >
+                        {w ? `${w} sem` : 'Não trocar'}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {cycleWeeks > 0 && (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <label className="flex items-center gap-2 text-[11px] text-white/90 cursor-pointer">
+                      <input type="checkbox" checked={autoRotate} onChange={(e) => setAutoRotate(e.target.checked)} className="accent-[#CCFF00]" />
+                      Trocar sozinha no fim do ciclo (gera variação com exercícios do mesmo grupo)
+                    </label>
+                    {ownSheet && (
+                      <button type="button" disabled={rotating} onClick={rotateNow} className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-[11px] font-bold disabled:opacity-50 shrink-0">
+                        {rotating ? 'Trocando…' : 'Trocar agora'}
+                      </button>
+                    )}
+                  </div>
+                )}
+                {ownSheet?.history?.length > 0 && (
+                  <p className="text-[10px] text-[var(--g-mut)]">Fases anteriores guardadas: {ownSheet.history.map((h) => `fase ${h.phase} (até ${formatDateBR(h.ended_at)})`).join(' · ')}</p>
+                )}
               </div>
 
               {/* Clonagem Rápida de Templates Validados */}

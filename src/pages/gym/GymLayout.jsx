@@ -73,6 +73,11 @@ export default function GymLayout() {
             selectActiveAcademy(null);
             navigate('/master/academias');
           }}
+          units={(session?.academyIds || []).map((id) => (store?.academies || []).find((x) => x.id === id) || { id, name: id })}
+          onSwitchUnit={(id) => {
+            selectActiveAcademy(id);
+            navigate('/gym/painel');
+          }}
         />
 
         {/* Painel Principal Escuro em Obsidiana */}

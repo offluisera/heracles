@@ -452,15 +452,18 @@ export function createMasterActions(c) {
   };
 
   const updateSaasAcademyStatus = async (academyId, newStatus) => {
+    const nowIso = new Date().toISOString();
+    // suspensa = saiu (conta no churn); voltou a ativa = limpa a saída
+    const patch = { status: newStatus, status_changed_at: nowIso, churned_at: newStatus === 'suspended' ? nowIso : null };
     setStore((prev) => ({
       ...prev,
       academies: prev.academies.map((a) =>
-        a.id === academyId ? { ...a, status: newStatus } : a
+        a.id === academyId ? { ...a, ...patch } : a
       ),
     }));
     if (firebaseConnected && db) {
       try {
-        await updateDoc(doc(db, 'academies', academyId), { status: newStatus });
+        await updateDoc(doc(db, 'academies', academyId), patch);
       } catch (err) {
         syncFailed(err);
       }

@@ -25,6 +25,7 @@ import StudentAchievements from '../components/student/StudentAchievements';
 import BadgeMedal from '../components/student/BadgeMedal';
 import { useAchievements, readSeen, markSeen } from '../hooks/useAchievements';
 import { TIERS } from '../lib/achievements';
+import { cycleStatus } from '../utils/workoutCycle';
 
 export default function StudentAppPage() {
   const {
@@ -38,6 +39,7 @@ export default function StudentAppPage() {
     updateExerciseWeightInline,
     finishStudentWorkout,
     requestWorkoutSheetChange,
+    rotateStudentSheet,
     showToast,
   } = useHeracles();
 
@@ -155,6 +157,20 @@ export default function StudentAppPage() {
     if (session?.role !== 'student' || !currentStudent) return;
     syncReminder({ name: firstName, lastWorkoutAt: lastWorkoutIso, days: reminderDays });
   }, [session?.role, currentStudent?.id, lastWorkoutIso, reminderDays, firstName]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Ciclo da ficha: passou das 6–8 semanas e a troca automática está ligada -> começa a fase nova
+  const rotatedRef = useRef(false);
+  const cycle = cycleStatus(workoutSheet);
+  useEffect(() => {
+    if (session?.role !== 'student' || !currentStudent || rotatedRef.current) return;
+    if (!cycle.enabled || !cycle.due || !cycle.auto) return;
+    rotatedRef.current = true;
+    rotateStudentSheet(currentStudent.id, { silent: true })
+      .then((next) => showToast(`Ficha nova! Começou a fase ${next.phase} do seu treino.`))
+      .catch(() => {
+        rotatedRef.current = false;
+      });
+  }, [session?.role, currentStudent?.id, cycle.enabled, cycle.due, cycle.auto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Defesa em profundidade: sem sessão ou sem aluno válido, redireciona para login
   if (!session || !currentStudent) {

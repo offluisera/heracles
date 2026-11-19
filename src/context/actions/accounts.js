@@ -118,6 +118,7 @@ export function createAccountActions(c) {
       role: user.role,
       userId: user.id,
       academyId: user.role === 'super_admin' ? null : user.academy_id || 'acad_olympus',
+      academyIds: user.role === 'super_admin' ? [] : [...new Set([user.academy_id, ...(user.academy_ids || [])].filter(Boolean))],
       studentId: 'stu_1',
       name: user.name,
       expiresAt: Date.now() + SESSION_TTL_MS,
@@ -172,7 +173,15 @@ export function createAccountActions(c) {
   };
 
   const selectActiveAcademy = (academyId) => {
-    if (!session || session.role !== 'super_admin') return;
+    if (!session) return;
+    // dono com várias unidades troca entre as dele
+    if (session.role !== 'super_admin') {
+      if (!(session.academyIds || []).includes(academyId) || session.academyId === academyId) return;
+      setSession((prev) => ({ ...prev, academyId }));
+      const unit = (store?.academies || []).find((a) => a.id === academyId);
+      showToast(`Unidade: ${unit?.name || academyId}`);
+      return;
+    }
     const target = (store?.academies || []).find((a) => a.id === academyId);
     if ((session.academyId || null) === (academyId || null)) return;
     setSession((prev) => ({

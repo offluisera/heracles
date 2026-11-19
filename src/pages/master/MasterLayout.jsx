@@ -17,6 +17,7 @@ import {
   Filter,
   Radio,
   Megaphone,
+  TrendingUp,
 } from 'lucide-react';
 import ConfirmDialog from './components/ConfirmDialog';
 import './master.css';
@@ -26,6 +27,7 @@ const NAVIGATION_ITEMS = [
   { path: '/master/visao-geral', label: 'Visão geral', hint: 'Receita, riscos e o que pede atenção hoje.', icon: LayoutDashboard },
   { path: '/master/academias', label: 'Academias', hint: 'Contratos, planos, vencimentos e box de prêmios.', icon: Building2 },
   { path: '/master/funil', label: 'Funil', hint: 'Pedidos de demonstração, testes e quem testou e não pagou.', icon: Filter },
+  { path: '/master/receita', label: 'Receita', hint: 'MRR, churn e quanto cada academia rende.', icon: TrendingUp },
   { path: '/master/faturamento', label: 'Faturamento', hint: 'Faturas, renovações e receita por plano.', icon: Wallet },
   { path: '/master/equipe', label: 'Equipe', hint: 'Quem acessa o sistema e com qual perfil.', icon: Users },
   { path: '/master/catalogo', label: 'Catálogo', hint: 'Exercícios e fichas modelo para todas as academias.', icon: Dumbbell },

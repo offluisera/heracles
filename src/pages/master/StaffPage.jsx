@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { multiUnitError } from '../../lib/license';
 import {
   Users,
   Plus,
@@ -56,13 +57,17 @@ export default function StaffPage({
 
   const openEdit = (u) => {
     setEditing(u);
-    setEditForm({ name: u.name, email: u.email, role: u.role, academy_id: u.academy_id || academies[0]?.id || '' });
+    setEditForm({ name: u.name, email: u.email, role: u.role, academy_id: u.academy_id || academies[0]?.id || '', academy_ids: u.academy_ids || [] });
     setEditError('');
   };
   const saveEdit = async (e) => {
     e.preventDefault();
     try {
-      await onUpdateUser(editing.id, editForm);
+      // outras unidades: só para diretor, sem repetir a principal, e só no plano Olympus
+      const extras = editForm.role === 'gym_admin' ? (editForm.academy_ids || []).filter((id) => id && id !== editForm.academy_id) : [];
+      const err = multiUnitError(academies.find((a) => a.id === editForm.academy_id), extras);
+      if (err) throw new Error(err);
+      await onUpdateUser(editing.id, { ...editForm, academy_ids: extras });
       setEditing(null);
     } catch (err) {
       setEditError(err?.message || 'Não foi possível salvar.');
@@ -465,6 +470,32 @@ export default function StaffPage({
                   {academies.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
                 </select>
               </label>
+            )}
+            {editForm.role === 'gym_admin' && academies.length > 1 && (
+              <fieldset className="space-y-1.5">
+                <legend className="text-xs font-semibold text-[#B8B8BE]">Outras unidades do mesmo dono <span className="text-[#8E8E93] font-normal">(plano Olympus)</span></legend>
+                <div className="max-h-36 overflow-y-auto space-y-1 rounded-xl border border-white/[0.08] bg-[#0E0E0E] p-2">
+                  {academies
+                    .filter((a) => a.id !== editForm.academy_id)
+                    .map((a) => {
+                      const on = (editForm.academy_ids || []).includes(a.id);
+                      return (
+                        <label key={a.id} className="flex items-center gap-2 text-xs text-white cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            onChange={() =>
+                              setEditForm({ ...editForm, academy_ids: on ? editForm.academy_ids.filter((x) => x !== a.id) : [...(editForm.academy_ids || []), a.id] })
+                            }
+                            className="accent-[#CCFF00]"
+                          />
+                          {a.name}
+                        </label>
+                      );
+                    })}
+                </div>
+                <p className="text-[11px] text-[#8E8E93]">O diretor troca de unidade pelo menu do painel, com o mesmo login.</p>
+              </fieldset>
             )}
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={() => setEditing(null)} className="ms-btn-ghost">Cancelar</button>

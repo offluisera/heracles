@@ -26,6 +26,7 @@ import TrainingReminderCard from './TrainingReminderCard';
 import InstallAppCard from './InstallAppCard';
 import MyDataCard from './MyDataCard';
 import ReferralCard from './ReferralCard';
+import PaymentHistoryCard from './PaymentHistoryCard';
 import MetricLineChart from '../charts/MetricLineChart';
 
 const fmtM = (v, unit) => (v === null || v === undefined || v === '' ? '—' : `${v} ${unit}`);
@@ -64,7 +65,7 @@ export default function StudentProfile({
   streak,
   onLogout,
 }) {
-  const { session } = useHeracles();
+  const { session, store } = useHeracles();
   const isStudent = session?.role === 'student';
   const sorted = [...assessments].sort((a, b) =>
     String(b.assessed_at).localeCompare(String(a.assessed_at))
@@ -161,6 +162,8 @@ export default function StudentProfile({
           tone={overdueAmount ? 'text-[#EF4444]' : 'text-white'}
         />
       </section>
+
+      <PaymentHistoryCard student={student} academy={academy} payments={store?.payments || []} />
 
       {/* Medidas & evolução */}
       <section className="space-y-3" aria-label="Medidas e evolução">

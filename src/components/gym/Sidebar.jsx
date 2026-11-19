@@ -28,6 +28,8 @@ export default function Sidebar({
   firebaseConnected,
   onLogout,
   onBackToMaster,
+  units = [],
+  onSwitchUnit,
 }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -153,11 +155,29 @@ export default function Sidebar({
                 HERACLES<span className="text-[#101010]/60">.</span>
               </span>
             </div>
-            <div className="text-[10px] font-extrabold uppercase tracking-widest text-[#101010]/70 pl-4">
-              {metrics.academy?.name || 'Olympus Club'}
-            </div>
+            {units.length < 2 && (
+              <div className="text-[10px] font-extrabold uppercase tracking-widest text-[#101010]/70 pl-4">
+                {metrics.academy?.name || 'Olympus Club'}
+              </div>
+            )}
           </div>
         </div>
+
+        {/* Dono com várias unidades (plano Olympus): troca de unidade com o mesmo login */}
+        {units.length >= 2 && (
+          <label className="block px-2 -mt-2">
+            <span className="sr-only">Unidade</span>
+            <select
+              value={session?.academyId || ''}
+              onChange={(e) => onSwitchUnit && onSwitchUnit(e.target.value)}
+              className="w-full rounded-xl bg-[#101010]/10 border border-[#101010]/20 px-2.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wide text-[#101010] focus:outline-none focus:border-[#101010]"
+            >
+              {units.map((u) => (
+                <option key={u.id} value={u.id}>{u.name}</option>
+              ))}
+            </select>
+          </label>
+        )}
 
         {/* Navegação Agrupada com Pílula Deslizante */}
         <nav ref={navRef} className="relative space-y-5" aria-label="Navegação da Academia">

@@ -168,6 +168,45 @@ export function buildInitialSeedData() {
       active_students_count: 64,
       created_at: '2026-10-28T10:00:00Z',
     },
+    {
+      id: 'acad_forja',
+      name: 'Forja Fit Club',
+      slug: 'forja-fit',
+      cnpj: '28.441.903/0001-55',
+      owner_name: 'Paulo Henrique Lima',
+      owner_phone: '11977665544',
+      pix_key: 'financeiro@forjafit.com.br',
+      city_state: 'Campinas / SP',
+      saas_plan: 'spartan',
+      monthly_fee: 149.0,
+      due_date: addDaysISO(today, -27),
+      tolerance_days: 0,
+      status: 'suspended',
+      status_changed_at: daysAgoISO(12),
+      churned_at: daysAgoISO(12),
+      last_staff_login_at: daysAgoISO(30),
+      active_students_count: 0,
+      created_at: '2026-04-20T10:00:00Z',
+    },
+    {
+      // 2ª unidade da Sparta (mesma dona, plano Olympus)
+      id: 'acad_sparta_barra',
+      name: 'Sparta Barbell · Barra',
+      slug: 'sparta-barbell-barra',
+      cnpj: '41.209.554/0002-08',
+      owner_name: 'Renata Vasconcelos',
+      owner_phone: '21988112233',
+      pix_key: '21988112233',
+      city_state: 'Rio de Janeiro / RJ',
+      saas_plan: 'olympus',
+      monthly_fee: 299.0,
+      due_date: addDaysISO(today, 19),
+      tolerance_days: 2,
+      status: 'active',
+      last_staff_login_at: daysAgoISO(1),
+      active_students_count: 238,
+      created_at: '2026-08-02T10:00:00Z',
+    },
   ];
 
   const seed = {
@@ -244,6 +283,15 @@ export function buildInitialSeedData() {
         password_plain: 'coach123',
         role: 'instructor',
       },
+      {
+        id: 'usr_sparta_owner',
+        academy_id: 'acad_sparta',
+        academy_ids: ['acad_sparta_barra'],
+        name: 'Renata Vasconcelos (Dona · 2 unidades)',
+        email: 'renata@spartabarbell.com.br',
+        password_plain: 'sparta123',
+        role: 'gym_admin',
+      },
     ],
 
     plans: [
@@ -277,6 +325,8 @@ export function buildInitialSeedData() {
       {
         id: 'stu_1',
         academy_id: 'acad_olympus',
+        instructor_id: 'usr_instructor',
+        instructor_name: 'Prof. Rodrigo Santoro',
         name: 'Gabriel Costa Almeida',
         cpf: '41288930144',
         pin_password: '0144',
@@ -315,6 +365,8 @@ export function buildInitialSeedData() {
       {
         id: 'stu_3',
         academy_id: 'acad_olympus',
+        instructor_id: 'usr_instructor',
+        instructor_name: 'Prof. Rodrigo Santoro',
         name: 'Lucas Mendonça Viana',
         cpf: '27765490812',
         pin_password: '0812',
@@ -353,6 +405,8 @@ export function buildInitialSeedData() {
       {
         id: 'stu_5',
         academy_id: 'acad_olympus',
+        instructor_id: 'usr_instructor',
+        instructor_name: 'Prof. Rodrigo Santoro',
         name: 'Rafael Albuquerque Rocha',
         cpf: '19488372655',
         pin_password: '2655',
@@ -391,6 +445,8 @@ export function buildInitialSeedData() {
       {
         id: 'stu_7',
         academy_id: 'acad_olympus',
+        instructor_id: 'usr_instructor',
+        instructor_name: 'Prof. Rodrigo Santoro',
         name: 'Thiago Monteiro Neves',
         cpf: '73490122837',
         pin_password: '2837',
@@ -802,8 +858,8 @@ export function buildInitialSeedData() {
 
     // aulas coletivas semanais (weekday: 0 = domingo)
     classes: [
-      { id: 'cls_spin_seg', academy_id: 'acad_olympus', name: 'Spinning', weekday: 1, start: '19:00', duration_min: 45, capacity: 20, instructor: 'Prof. Rodrigo', active: true },
-      { id: 'cls_spin_qua', academy_id: 'acad_olympus', name: 'Spinning', weekday: 3, start: '19:00', duration_min: 45, capacity: 20, instructor: 'Prof. Rodrigo', active: true },
+      { id: 'cls_spin_seg', academy_id: 'acad_olympus', instructor_id: 'usr_instructor', name: 'Spinning', weekday: 1, start: '19:00', duration_min: 45, capacity: 20, instructor: 'Prof. Rodrigo', active: true },
+      { id: 'cls_spin_qua', academy_id: 'acad_olympus', instructor_id: 'usr_instructor', name: 'Spinning', weekday: 3, start: '19:00', duration_min: 45, capacity: 20, instructor: 'Prof. Rodrigo', active: true },
       { id: 'cls_func_ter', academy_id: 'acad_olympus', name: 'Funcional', weekday: 2, start: '07:00', duration_min: 50, capacity: 15, instructor: 'Prof. Ana', active: true },
       { id: 'cls_func_qui', academy_id: 'acad_olympus', name: 'Funcional', weekday: 4, start: '07:00', duration_min: 50, capacity: 15, instructor: 'Prof. Ana', active: true },
       { id: 'cls_yoga_sab', academy_id: 'acad_olympus', name: 'Yoga', weekday: 6, start: '09:00', duration_min: 60, capacity: 12, instructor: 'Prof. Clara', active: true },

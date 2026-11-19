@@ -15,6 +15,7 @@ import SitePage from './master/SitePage';
 import SettingsPage from './master/SettingsPage';
 import AuditPage from './master/AuditPage';
 import FunnelPage from './master/FunnelPage';
+import RevenuePage from './master/RevenuePage';
 import StatusAdminPage from './master/StatusAdminPage';
 import AnnouncementsPage from './master/AnnouncementsPage';
 import { useAcademyHealth } from './master/hooks/useAcademyHealth';
@@ -197,6 +198,11 @@ export default function MasterAdminPage() {
               onOperate={handleOperateAcademy}
             />
           }
+        />
+
+        <Route
+          path="receita"
+          element={<RevenuePage academies={store?.academies || []} invoices={store?.saas_invoices || []} />}
         />
 
         <Route

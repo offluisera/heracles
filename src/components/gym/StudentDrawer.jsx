@@ -18,6 +18,8 @@ import {
 } from 'lucide-react';
 import StatusPill from './StatusPill';
 import EndEnrollmentModal from './modals/EndEnrollmentModal';
+import { ReceiptModal } from '../student/PaymentHistoryCard';
+import { feelingSummary } from '../../utils/workoutCycle';
 import {
   formatBRL,
   formatDateBR,
@@ -36,7 +38,8 @@ export default function StudentDrawer({
   assessments = [],
 }) {
   const drawerRef = useRef(null);
-  const { realAuth } = useHeracles();
+  const { realAuth, session } = useHeracles();
+  const isDirector = session?.role === 'gym_admin' || session?.role === 'super_admin';
   const [ending, setEnding] = useState(false);
 
   useEffect(() => {
@@ -131,6 +134,10 @@ export default function StudentDrawer({
           </div>
 
           {realAuth && <AppAccessCard student={student} />}
+
+          {isDirector && <TeacherCard student={student} />}
+
+          <FeelingCard student={student} />
 
           {/* Dados do Contrato & Plano */}
           <div className="bg-[#1F1F1F] rounded-2xl p-4 border border-white/[0.06] space-y-3 text-xs">
@@ -252,6 +259,8 @@ export default function StudentDrawer({
             )}
           </div>
 
+          {isDirector && <PaymentsCard student={student} />}
+
           {/* Anamnese Médica */}
           <div className="bg-[#1F1F1F] rounded-2xl p-4 border border-white/[0.06] space-y-1.5 text-xs">
             <div className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--g-mut)]">
@@ -346,6 +355,89 @@ function AppAccessCard({ student: initial }) {
         </div>
       )}
       {error && <p role="alert" className="text-[#EF4444] font-semibold">{error}</p>}
+    </div>
+  );
+}
+
+// Professor responsável: o professor só vê os alunos dele
+function TeacherCard({ student: initial }) {
+  const { store, instructorList, setStudentInstructor } = useHeracles();
+  const student = (store?.students || []).find((s) => s.id === initial.id) || initial;
+  const teachers = instructorList();
+  const [error, setError] = useState('');
+  return (
+    <div className="bg-[#1F1F1F] rounded-2xl p-4 border border-white/[0.06] space-y-2 text-xs">
+      <label htmlFor="teacher-pick" className="block text-[10px] font-extrabold uppercase tracking-wider text-[var(--g-mut)]">Professor responsável</label>
+      {teachers.length === 0 ? (
+        <p className="text-[var(--g-mut)]">Nenhum professor cadastrado nesta unidade. O master cadastra em Equipe.</p>
+      ) : (
+        <select
+          id="teacher-pick"
+          value={student.instructor_id || ''}
+          onChange={async (e) => {
+            setError('');
+            try {
+              await setStudentInstructor(student.id, e.target.value || null);
+            } catch (err) {
+              setError(err?.message || 'Não foi possível salvar.');
+            }
+          }}
+          className="w-full bg-[#101010] border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#CCFF00]"
+        >
+          <option value="">Sem professor (só a direção vê)</option>
+          {teachers.map((t) => (
+            <option key={t.id} value={t.id}>{t.name}</option>
+          ))}
+        </select>
+      )}
+      {error && <p role="alert" className="text-[#EF4444] font-semibold">{error}</p>}
+    </div>
+  );
+}
+
+// Como o aluno sentiu os últimos treinos (ele marca ao concluir)
+function FeelingCard({ student }) {
+  const { store } = useHeracles();
+  const f = feelingSummary(store?.workout_logs || [], student.id);
+  if (!f.total) return null;
+  return (
+    <div className="bg-[#1F1F1F] rounded-2xl p-4 border border-white/[0.06] space-y-2 text-xs">
+      <div className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--g-mut)]">Como o aluno sente o treino</div>
+      <div className="flex gap-1.5">
+        {f.recent.map((x, i) => (
+          <span key={i} title={x.label} className={`px-2 py-1 rounded-lg text-[10px] font-bold ${x.tone}`}>{x.short}</span>
+        ))}
+      </div>
+      {f.tip && <p className="text-white/90 font-semibold">{f.tip}</p>}
+    </div>
+  );
+}
+
+// Pagamentos do aluno com recibo (diretor)
+function PaymentsCard({ student }) {
+  const { store } = useHeracles();
+  const [open, setOpen] = useState(null);
+  const academy = (store?.academies || []).find((a) => a.id === student.academy_id);
+  const list = (store?.payments || [])
+    .filter((p) => p.student_id === student.id)
+    .sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at)))
+    .slice(0, 6);
+  return (
+    <div className="bg-[#1F1F1F] rounded-2xl p-4 border border-white/[0.06] space-y-2 text-xs">
+      <div className="text-[10px] font-extrabold uppercase tracking-wider text-[var(--g-mut)]">Pagamentos</div>
+      {list.length === 0 ? (
+        <p className="text-[var(--g-mut)]">Nenhum pagamento registrado.</p>
+      ) : (
+        <ul className="divide-y divide-white/[0.06]">
+          {list.map((p) => (
+            <li key={p.id} className="py-1.5 flex items-center justify-between gap-2">
+              <span className="text-white/90">{formatDateBR(String(p.paid_at).slice(0, 10))} · {formatBRL(p.amount)}</span>
+              <button type="button" onClick={() => setOpen(p)} className="text-[11px] font-bold text-[#CCFF00] hover:underline">Recibo</button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <ReceiptModal payment={open} student={student} academy={academy} onClose={() => setOpen(null)} />
     </div>
   );
 }

@@ -1,8 +1,13 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    // o Firestore 13 puxa o re2js (257 KB) só para "pipelines", que não usamos
+    alias: { re2js: fileURLToPath(new URL('./src/lib/re2js-lite.js', import.meta.url)) },
+  },
   server: {
     port: 5173,
     host: true,

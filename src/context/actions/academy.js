@@ -42,6 +42,7 @@ import { checkCoupon, findByReferralCode, normalizeCouponCode } from '../../util
 import { monthKeyNow, shortName } from '../../lib/ranking';
 import { limitError } from '../../lib/license';
 import { regionOfItems, estimateCalories } from '../../utils/workoutInsights';
+import { bookingForCheckin } from '../../utils/classSchedule';
 import {
   STORAGE_KEY,
   SESSION_KEY,
@@ -315,7 +316,18 @@ export function createAcademyActions(c) {
     const recent = (store?.checkins || []).find(
       (c) => c.student_id === studentId && Date.now() - Date.parse(c.at) < 3 * 60 * 60 * 1000
     );
-    if (recent) return { checkin: recent, duplicate: true, sem };
+    // aula reservada para agora: a entrada vale como presença (mesmo se já tinha entrado antes)
+    const markClass = async (chk) => {
+      const booking = bookingForCheckin(store?.class_bookings || [], store?.classes || [], studentId);
+      if (!booking || booking.attended_at) return booking;
+      const patch = { ...booking, attended_at: chk.at, checkin_id: chk.id };
+      putLocal('class_bookings', patch);
+      if (REAL_AUTH && db) {
+        await updateDoc(doc(db, 'academies', aid, 'class_bookings', booking.id), { attended_at: chk.at, checkin_id: chk.id }).catch(syncFailed);
+      }
+      return patch;
+    };
+    if (recent) return { checkin: recent, duplicate: true, sem, classBooking: await markClass(recent) };
     const checkin = {
       id: `chk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       academy_id: aid,
@@ -328,7 +340,31 @@ export function createAcademyActions(c) {
       by: session.name || '',
     };
     await saveAcademyDoc('checkins', checkin).catch(syncFailed);
-    return { checkin, duplicate: false, sem };
+    return { checkin, duplicate: false, sem, classBooking: await markClass(checkin) };
+  };
+
+  // ---------- Professor responsável pelo aluno (diretor) ----------
+  const setStudentInstructor = async (studentId, instructorId) => {
+    staffOnly();
+    if (session?.role === 'instructor') throw new Error('Só o diretor troca o professor responsável.');
+    const student = (store?.students || []).find((x) => x.id === studentId);
+    if (!student) throw new Error('Aluno não encontrado.');
+    const teacher = instructorList().find((u) => u.id === instructorId);
+    const patch = { instructor_id: teacher ? teacher.id : null, instructor_name: teacher ? teacher.name : null };
+    setStore((prev) => ({ ...prev, students: prev.students.map((x) => (x.id === studentId ? { ...x, ...patch } : x)) }));
+    if (REAL_AUTH && db) {
+      await updateDoc(doc(db, 'academies', student.academy_id, 'students', studentId), patch).catch((err) => {
+        syncFailed(err);
+        throw new Error('Não foi possível salvar.');
+      });
+    }
+    showToast(teacher ? `${student.name.split(' ')[0]} agora é aluno de ${teacher.name.split(' (')[0]}.` : 'Aluno sem professor responsável.');
+  };
+  // professores da unidade em foco (login real: users; demonstração: equipe do store)
+  const instructorList = () => {
+    const aid = academyInFocus();
+    const src = REAL_AUTH ? store?.instructors || [] : store?.users || [];
+    return src.filter((u) => u.role === 'instructor' && u.academy_id === aid && !u.removed);
   };
 
   // ---------- Aulas coletivas ----------
@@ -342,7 +378,9 @@ export function createAcademyActions(c) {
       start: String(cls.start || '07:00').slice(0, 5),
       duration_min: Math.max(10, Number(cls.duration_min) || 50),
       capacity: Math.max(1, Number(cls.capacity) || 10),
-      instructor: String(cls.instructor || '').trim().slice(0, 40),
+      instructor: String(cls.instructor || (session?.role === 'instructor' ? session.name : '') || '').trim().slice(0, 40),
+      // professor só enxerga as aulas dele: quem cria é o responsável, a não ser que o diretor escolha
+      instructor_id: session?.role === 'instructor' ? session.userId : cls.instructor_id || null,
       active: cls.active !== false,
     };
     await saveAcademyDoc('classes', item);
@@ -548,6 +586,7 @@ export function createAcademyActions(c) {
       streak_count: 0,
       last_workout_at: null,
       active: true,
+      ...(session?.role === 'instructor' ? { instructor_id: session.userId, instructor_name: session.name || '' } : {}),
     }));
     if (REAL_AUTH && db) {
       await commitInChunks(docs.map((s) => (b) => b.set(doc(db, 'academies', academyId, 'students', s.id), s)));
@@ -621,6 +660,12 @@ export function createAcademyActions(c) {
       active: true,
       ...(couponHit ? { coupon_code: couponHit.coupon.code } : {}),
       ...(referrer ? { referred_by: referrer.id, referred_by_name: referrer.name } : {}),
+      // professor que cadastra fica responsável pelo aluno; o diretor pode escolher
+      ...(session?.role === 'instructor'
+        ? { instructor_id: session.userId, instructor_name: session.name || '' }
+        : payload.instructor_id
+          ? { instructor_id: payload.instructor_id, instructor_name: payload.instructor_name || '' }
+          : {}),
       // desconto ainda não usado vai para a próxima mensalidade
       ...(discount > 0 && !payload.first_payment_received ? { next_discount: discount, next_discount_reason: discountReason } : {}),
     };
@@ -706,6 +751,8 @@ export function createAcademyActions(c) {
     deleteAcademyDoc,
     staffOnly,
     checkInStudent,
+    setStudentInstructor,
+    instructorList,
     saveClass,
     deleteClass,
     bookClass,

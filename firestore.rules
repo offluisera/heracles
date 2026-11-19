@@ -3,6 +3,7 @@ rules_version = '2';
 // O perfil fica em users/{uid} (escrito pelo painel master ou pelas Functions, se o Blaze for ligado):
 //   role: 'super_admin' | 'gym_admin' | 'instructor' | 'student'
 //   academy_id: id da academia (null para o master)
+//   academy_ids: outras unidades do mesmo dono (plano Olympus), opcional
 //   student_id: id da ficha do aluno (só para role 'student')
 //   active: false bloqueia tudo
 service cloud.firestore {
@@ -16,11 +17,17 @@ service cloud.firestore {
     }
     function role() { return profile().role; }
     function isMaster() { return hasProfile() && role() == 'super_admin'; }
-    function inAcademy(id) { return hasProfile() && profile().get('academy_id', null) == id; }
+    // unidade principal ou outra unidade do mesmo dono (academy_ids)
+    function inAcademy(id) {
+      return hasProfile() && (profile().get('academy_id', null) == id || id in profile().get('academy_ids', []));
+    }
     function isStaff(id) {
       return inAcademy(id) && (role() == 'gym_admin' || role() == 'instructor');
     }
     function isDirector(id) { return inAcademy(id) && role() == 'gym_admin'; }
+    function isInstructor(id) { return inAcademy(id) && role() == 'instructor'; }
+    // professor só mexe nos alunos que são dele
+    function teaches(data) { return data.get('instructor_id', null) == request.auth.uid; }
     function isStudent(academyId, studentId) {
       return inAcademy(academyId) && role() == 'student'
         && profile().get('student_id', null) == studentId;
@@ -59,7 +66,8 @@ service cloud.firestore {
     // ---------- perfis de acesso ----------
     match /users/{uid} {
       allow read: if isMaster() || (signedIn() && request.auth.uid == uid)
-        || (resource.data.role == 'student' && isStaff(resource.data.academy_id));
+        || (resource.data.role == 'student' && isStaff(resource.data.academy_id))
+        || (resource.data.role == 'instructor' && isDirector(resource.data.academy_id));
       // master cria qualquer perfil; a equipe da academia só cria acesso de aluno da própria academia
       allow create: if isMaster()
         || (request.auth.uid != uid
@@ -106,11 +114,17 @@ service cloud.firestore {
                  .hasAny(['saas_plan', 'monthly_fee', 'due_date', 'status', 'billing_customer_id', 'prize_box_status']));
 
       match /students/{studentId} {
-        allow read: if isMaster() || isStaff(academyId) || isStudent(academyId, studentId);
-        allow create, delete: if isMaster() || isStaff(academyId);
+        // diretor vê todos; professor só os alunos dele (instructor_id)
+        allow read: if isMaster() || isDirector(academyId)
+          || (isInstructor(academyId) && teaches(resource.data))
+          || isStudent(academyId, studentId);
+        allow create: if isMaster() || isDirector(academyId)
+          || (isInstructor(academyId) && teaches(request.resource.data));
+        allow delete: if isMaster() || isDirector(academyId);
         // aluno: pede nova ficha ou conclui treino (ofensiva sobe de 1 em 1);
         // nunca altera vencimento, plano ou PIN
-        allow update: if isMaster() || isStaff(academyId)
+        allow update: if isMaster() || isDirector(academyId)
+          || (isInstructor(academyId) && teaches(resource.data) && teaches(request.resource.data))
           || (isStudent(academyId, studentId)
               && request.resource.data.diff(resource.data).affectedKeys()
                    .hasOnly(['workout_request', 'streak_count', 'last_workout_at', 'pin_password', 'reminder_opt', 'data_deletion_requested_at', 'health_consent', 'month_goal', 'ranking_opt_in', 'classes_booked'])
@@ -184,6 +198,11 @@ service cloud.firestore {
         allow delete: if isStudent(academyId, sid);
       }
 
+      // pagamentos: o aluno vê os próprios (histórico e recibo no app)
+      match /payments/{id} {
+        allow read: if isStudent(academyId, resource.data.student_id);
+      }
+
       // entradas na recepção: o aluno vê as próprias
       match /checkins/{id} {
         allow read: if isStudent(academyId, resource.data.student_id);
@@ -191,7 +210,9 @@ service cloud.firestore {
 
       // pagamentos, despesas e demais subcoleções da operação (planos à parte)
       match /{sub}/{docId} {
-        allow read: if isMaster() || isStaff(academyId);
+        // professor não vê o financeiro (mensalidades e despesas)
+        allow read: if isMaster() || isDirector(academyId)
+          || (isStaff(academyId) && !(sub in ['payments', 'expenses']));
         allow write: if isMaster() || (isStaff(academyId) && sub != 'plans');
       }
     }

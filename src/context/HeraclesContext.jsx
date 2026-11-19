@@ -7,7 +7,7 @@
 //   workouts.js  fichas, carga, treino concluído, avaliações
 //   master.js    funil, comunicados, status, site, academias, catálogo, backup, dados de exemplo
 // Constantes e funções puras: ./shared.js
-import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import {
   collection,
   doc,
@@ -185,9 +185,14 @@ export function HeraclesProvider({ children }) {
     return watchAuth((next, message) => {
       setAuthUid(next?.userId || null);
       // renovação do token não pode desfazer um "Entrar como" em andamento
-      setSession((prev) =>
-        prev?.impersonation && next && prev.impersonation.original?.userId === next.userId ? prev : next
-      );
+      setSession((prev) => {
+        if (prev?.impersonation && next && prev.impersonation.original?.userId === next.userId) return prev;
+        // dono com várias unidades: a renovação do token mantém a unidade escolhida
+        if (next && prev?.userId === next.userId && prev.academyId && (next.academyIds || []).includes(prev.academyId)) {
+          return { ...next, academyId: prev.academyId };
+        }
+        return next;
+      });
       if (message) showToast(message, 'error');
       setAuthReady(true);
     });
@@ -361,9 +366,16 @@ export function HeraclesProvider({ children }) {
     }
 
     if (meRole !== 'super_admin') {
-      sub(doc(db, 'academies', scopeAcademyId), (snap) => {
-        if (snap.exists()) setStore((prev) => ({ ...prev, academies: [{ id: snap.id, ...snap.data() }] }));
-      });
+      // a unidade em foco + as outras do mesmo dono (para o seletor de unidade)
+      const units = [...new Set([scopeAcademyId, ...(session?.academyIds || [])])];
+      const got = {};
+      units.forEach((uid) =>
+        sub(doc(db, 'academies', uid), (snap) => {
+          if (!snap.exists()) return;
+          got[uid] = { id: snap.id, ...snap.data() };
+          setStore((prev) => ({ ...prev, academies: units.map((u) => got[u]).filter(Boolean) }));
+        })
+      );
     }
 
     if (session?.role === 'student' && meRole === 'student') {
@@ -385,11 +397,23 @@ export function HeraclesProvider({ children }) {
       sub(col('classes'), put('classes'));
       sub(query(col('class_bookings'), where('date', '>=', getTodayISO())), put('class_bookings'));
       sub(query(col('checkins'), where('student_id', '==', scopeStudentId)), put('checkins'));
+      sub(query(col('payments'), where('student_id', '==', scopeStudentId)), put('payments'));
       sub(query(col('ranking'), where('month_key', '==', monthKeyNow())), put('ranking'));
     } else {
-      sub(col('students'), put('students'));
-      sub(col('payments'), put('payments'));
-      sub(col('expenses'), put('expenses'));
+      // professor: só os alunos dele e nada do financeiro (as regras também barram)
+      if (meRole === 'instructor') {
+        sub(query(col('students'), where('instructor_id', '==', authUid)), put('students'));
+      } else {
+        sub(col('students'), put('students'));
+        sub(col('payments'), put('payments'));
+        sub(col('expenses'), put('expenses'));
+      }
+      // diretor (ou master operando): professores da unidade, para escolher o responsável pelo aluno
+      if (meRole === 'gym_admin' || meRole === 'super_admin') {
+        sub(query(collection(db, 'users'), where('academy_id', '==', scopeAcademyId), where('role', '==', 'instructor')), (snap) =>
+          setStore((prev) => ({ ...prev, instructors: toList(snap).filter((u) => !u.removed) }))
+        );
+      }
       sub(col('workout_sheets'), put('workout_sheets'));
       sub(col('assessments'), put('assessments'));
       sub(query(col('workout_logs'), orderBy('completed_at', 'desc'), limit(500)), put('workout_logs'));
@@ -504,7 +528,7 @@ export function HeraclesProvider({ children }) {
         else if (a.status === 'overdue' && late > SUSPEND_AFTER) next = 'suspended';
         if (!next) continue;
         try {
-          await updateDoc(doc(db, 'academies', a.id), { status: next, status_changed_at: now });
+          await updateDoc(doc(db, 'academies', a.id), { status: next, status_changed_at: now, ...(next === 'suspended' ? { churned_at: now } : {}) });
           logAction('academy_status', { academy_id: a.id, academy_name: a.name, status: next, auto: true }, me);
         } catch (err) {
           console.warn('Rotina do dia: falha ao atualizar', a.id, err);
@@ -604,6 +628,8 @@ export function HeraclesProvider({ children }) {
     deleteAcademyDoc,
     staffOnly,
     checkInStudent,
+    setStudentInstructor,
+    instructorList,
     saveClass,
     deleteClass,
     bookClass,
@@ -620,6 +646,7 @@ export function HeraclesProvider({ children }) {
     saveStudentWorkoutSheet,
     updateExerciseWeightInline,
     finishStudentWorkout,
+    rotateStudentSheet,
     requestWorkoutSheetChange,
     addStudentAssessment,
     loadSampleData,
@@ -657,10 +684,24 @@ export function HeraclesProvider({ children }) {
 
 
 
+  // professor vê só os próprios alunos e aulas (no login real a consulta já vem filtrada)
+  const isInstructor = session?.role === 'instructor';
+  const visibleStore = useMemo(() => {
+    if (!isInstructor) return store;
+    const uid = session?.userId;
+    return {
+      ...store,
+      students: (store.students || []).filter((x) => x.instructor_id === uid),
+      classes: (store.classes || []).filter((x) => x.instructor_id === uid),
+      payments: [],
+      expenses: [],
+    };
+  }, [store, isInstructor, session?.userId]);
+
   return (
     <HeraclesContext.Provider
       value={{
-        store,
+        store: visibleStore,
         session,
         isLoading: isLoading || !authReady,
         firebaseConnected,
@@ -700,6 +741,8 @@ export function HeraclesProvider({ children }) {
         setMonthGoal,
         setRankingOptIn,
         checkInStudent,
+        setStudentInstructor,
+        instructorList,
         saveClass,
         deleteClass,
         bookClass,
@@ -737,6 +780,7 @@ export function HeraclesProvider({ children }) {
         saveStudentWorkoutSheet,
         updateExerciseWeightInline,
         finishStudentWorkout,
+        rotateStudentSheet,
         requestWorkoutSheetChange,
         addStudentAssessment,
         resetDemoData,

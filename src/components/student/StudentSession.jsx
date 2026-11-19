@@ -26,6 +26,7 @@ export default function StudentSession({
   const [done, setDone] = useState({});
   const [restLeft, setRestLeft] = useState(0);
   const [restTotal, setRestTotal] = useState(60);
+  const [asking, setAsking] = useState(false); // pergunta "como foi?" antes de fechar o treino
   // treino guiado: o exercício da vez fica aberto com a animação
   const [openId, setOpenId] = useState(() => items[0]?.id ?? null);
 
@@ -277,14 +278,40 @@ export default function StudentSession({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onFinish({ durationSeconds: elapsed, exercisesDone: doneCount })}
-          className={`${BTN_PRIMARY} w-full py-4 text-sm`}
-        >
-          <CheckCircle2 className="w-5 h-5" />
-          <span>Finalizar Treino {division}</span>
-        </button>
+        {asking ? (
+          <div className="rounded-2xl bg-[#161616] border border-[#CCFF00]/30 p-4 space-y-3" role="group" aria-label="Como foi o treino">
+            <p className="text-sm font-extrabold text-white text-center">Como foi o treino {division}?</p>
+            <p className="text-[11px] text-[var(--g-mut)] text-center -mt-2">Seu professor usa isso para ajustar a carga.</p>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                ['facil', 'Fácil', 'border-[#22C55E]/40 text-[#22C55E] hover:bg-[#22C55E]/10'],
+                ['ok', 'Na medida', 'border-white/20 text-white hover:bg-white/10'],
+                ['dificil', 'Difícil', 'border-[#EF4444]/40 text-[#EF4444] hover:bg-[#EF4444]/10'],
+              ].map(([key, label, cls]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => onFinish({ durationSeconds: elapsed, exercisesDone: doneCount, feeling: key })}
+                  className={`btn-tactile py-3 rounded-xl border bg-[#101010] text-xs font-extrabold ${cls}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => onFinish({ durationSeconds: elapsed, exercisesDone: doneCount })} className="w-full text-[11px] font-bold text-[var(--g-mut)] hover:text-white">
+              Pular e finalizar
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setAsking(true)}
+            className={`${BTN_PRIMARY} w-full py-4 text-sm`}
+          >
+            <CheckCircle2 className="w-5 h-5" />
+            <span>Finalizar Treino {division}</span>
+          </button>
+        )}
       </div>
     </div>
   );

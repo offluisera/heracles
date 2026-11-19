@@ -7,7 +7,7 @@ import { WEEKDAYS, WEEKDAYS_SHORT, upcomingSessions, dayLabel } from '../../util
 
 const EMPTY = { name: '', weekday: 1, start: '19:00', duration_min: 45, capacity: 20, instructor: '' };
 
-function ClassModal({ value, onClose, onSave }) {
+function ClassModal({ value, onClose, onSave, teachers = [] }) {
   const [form, setForm] = useState({ ...EMPTY, ...value });
   const [days, setDays] = useState(value?.id ? [Number(value.weekday)] : [Number(EMPTY.weekday)]);
   const [busy, setBusy] = useState(false);
@@ -67,10 +67,29 @@ function ClassModal({ value, onClose, onSave }) {
           <label className="block space-y-1 text-[11px] font-bold text-white">Minutos<input type="number" min="10" className={input} value={form.duration_min} onChange={(e) => set('duration_min', e.target.value)} /></label>
           <label className="block space-y-1 text-[11px] font-bold text-white">Vagas<input type="number" min="1" className={input} value={form.capacity} onChange={(e) => set('capacity', e.target.value)} /></label>
         </div>
-        <label className="block space-y-1 text-[11px] font-bold text-white">
-          Professor (opcional)
-          <input className={input} value={form.instructor} onChange={(e) => set('instructor', e.target.value)} maxLength={40} />
-        </label>
+        {teachers.length > 0 ? (
+          <label className="block space-y-1 text-[11px] font-bold text-white">
+            Professor (ele vê esta aula no painel dele)
+            <select
+              className={input}
+              value={form.instructor_id || ''}
+              onChange={(e) => {
+                const t = teachers.find((x) => x.id === e.target.value);
+                setForm((f) => ({ ...f, instructor_id: t ? t.id : null, instructor: t ? t.name.split(' (')[0] : '' }));
+              }}
+            >
+              <option value="">Sem professor definido</option>
+              {teachers.map((t) => (
+                <option key={t.id} value={t.id}>{t.name}</option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <label className="block space-y-1 text-[11px] font-bold text-white">
+            Professor (opcional)
+            <input className={input} value={form.instructor} onChange={(e) => set('instructor', e.target.value)} maxLength={40} />
+          </label>
+        )}
         {error && <p role="alert" className="text-xs font-semibold text-[#EF4444]">{error}</p>}
         <div className="flex gap-2">
           <button type="button" onClick={onClose} className="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-white text-xs font-bold">Cancelar</button>
@@ -82,7 +101,9 @@ function ClassModal({ value, onClose, onSave }) {
 }
 
 export default function ClassesPage() {
-  const { store, saveClass, deleteClass } = useHeracles();
+  const { store, saveClass, deleteClass, session, instructorList } = useHeracles();
+  // diretor escolhe o professor da aula; o professor cria aulas já como dele
+  const teachers = session?.role === 'instructor' ? [] : instructorList();
   const metrics = useGymMetrics();
   const aid = metrics.academy?.id;
   const classes = (store?.classes || []).filter((c) => c.academy_id === aid);
@@ -166,7 +187,7 @@ export default function ClassesPage() {
         )}
       </section>
 
-      {editing && <ClassModal value={editing} onClose={() => setEditing(null)} onSave={saveClass} />}
+      {editing && <ClassModal value={editing} onClose={() => setEditing(null)} onSave={saveClass} teachers={teachers} />}
     </div>
   );
 }

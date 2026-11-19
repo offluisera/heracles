@@ -38,3 +38,28 @@ export const dayLabel = (iso) => {
   const [, m, d] = iso.split('-');
   return `${WEEKDAYS_SHORT[weekdayOf(iso)]} ${d}/${m}`;
 };
+
+// minutos desde 00:00 de "HH:MM"
+const minutesOf = (hhmm) => {
+  const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+};
+
+// Na entrada pela recepção: qual reserva de hoje desse aluno vale como presença?
+// Vale de 60 min antes do início até o fim da aula. Se houver mais de uma, a mais próxima do horário.
+export function bookingForCheckin(bookings = [], classes = [], studentId, at = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const today = `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
+  const now = at.getHours() * 60 + at.getMinutes();
+  const options = bookings
+    .filter((b) => b.student_id === studentId && b.date === today)
+    .map((b) => {
+      const cls = classes.find((c) => c.id === b.class_id);
+      const start = minutesOf(b.start || cls?.start);
+      const end = start + Number(cls?.duration_min || 60);
+      return { b, start, end };
+    })
+    .filter((o) => now >= o.start - 60 && now <= o.end)
+    .sort((a, b) => Math.abs(a.start - now) - Math.abs(b.start - now));
+  return options[0]?.b || null;
+}

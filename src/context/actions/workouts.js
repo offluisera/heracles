@@ -42,6 +42,7 @@ import { checkCoupon, findByReferralCode, normalizeCouponCode } from '../../util
 import { monthKeyNow, shortName } from '../../lib/ranking';
 import { limitError } from '../../lib/license';
 import { regionOfItems, estimateCalories } from '../../utils/workoutInsights';
+import { rotateSheet } from '../../utils/workoutCycle';
 import {
   STORAGE_KEY,
   SESSION_KEY,
@@ -165,6 +166,13 @@ export function createWorkoutActions(c) {
       goal: sheetData.goal || 'Hipertrofia & Condicionamento',
       notes: sheetData.notes || '',
       divisions: sheetData.divisions || { A: [], B: [], C: [], D: [], E: [] },
+      // ciclo: troca de ficha a cada 6–8 semanas (0 = desligado)
+      cycle_weeks: Number(sheetData.cycle_weeks ?? existing?.cycle_weeks ?? 0) || 0,
+      cycle_start: sheetData.cycle_start || existing?.cycle_start || getTodayISO(),
+      auto_rotate: sheetData.auto_rotate ?? existing?.auto_rotate ?? true,
+      phase: Number(existing?.phase || 1),
+      next_divisions: sheetData.next_divisions !== undefined ? sheetData.next_divisions : existing?.next_divisions || null,
+      history: existing?.history || [],
       updated_at: new Date().toISOString(),
     };
 
@@ -261,6 +269,8 @@ export function createWorkoutActions(c) {
       completed_at: nowIso,
       duration_seconds: durationSeconds,
       calories: estimateCalories(durationSeconds, latestAssessment?.weight_kg),
+      // como o aluno sentiu (fácil / na medida / difícil): o professor ajusta a carga
+      ...(['facil', 'ok', 'dificil'].includes(meta.feeling) ? { feeling: meta.feeling } : {}),
       // carga de cada exercício no dia (alimenta o gráfico de evolução)
       loads: items
         .map((it) => ({ item_id: it.id, exercise_name: it.exercise_name, weight_kg: Number(String(it.weight_kg ?? '').replace(',', '.')) }))
@@ -305,6 +315,22 @@ export function createWorkoutActions(c) {
       writeRankingEntry({ ...student, streak_count: newStreak }, (mine?.workouts || 0) + 1).catch(syncFailed);
     }
     showToast(`TREINO ${divisionKey} CONCLUÍDO! Ofensiva subiu para 🔥 ${newStreak} treinos!`);
+  };
+
+  // troca a ficha para a próxima fase do ciclo (a preparada pelo professor ou uma variação automática)
+  const rotateStudentSheet = async (studentId, { silent = false } = {}) => {
+    const sheet = store.workout_sheets.find((w) => w.student_id === studentId && !w.is_template);
+    if (!sheet) throw new Error('O aluno ainda não tem ficha própria.');
+    const next = rotateSheet(sheet, store.exercises_catalog || []);
+    setStore((prev) => ({ ...prev, workout_sheets: [...prev.workout_sheets.filter((w) => w.id !== next.id), next] }));
+    if (firebaseConnected && db) {
+      await setDoc(doc(db, 'academies', next.academy_id, 'workout_sheets', next.id), next).catch((err) => {
+        syncFailed(err);
+        throw new Error('A troca não foi salva. Confira a internet.');
+      });
+    }
+    if (!silent) showToast(`Fase ${next.phase} da ficha começou${next.rotated_auto ? ' (variação automática)' : ''}.`);
+    return next;
   };
 
   const requestWorkoutSheetChange = async (studentId) => {
@@ -374,6 +400,7 @@ export function createWorkoutActions(c) {
     saveStudentWorkoutSheet,
     updateExerciseWeightInline,
     finishStudentWorkout,
+    rotateStudentSheet,
     requestWorkoutSheetChange,
     addStudentAssessment,
   };
