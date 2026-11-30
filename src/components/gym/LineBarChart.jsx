@@ -1,5 +1,5 @@
 // src/components/gym/LineBarChart.jsx
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { formatBRL } from '../../utils/formatters';
 
 export default function LineBarChart({
@@ -171,7 +171,6 @@ export default function LineBarChart({
             // Modo Barras
             <g>
               {labels.map((_, idx) => {
-                const groupWidth = 44;
                 const barWidth = 14;
                 const center = getX(idx);
                 const xRev = center - barWidth - 2;

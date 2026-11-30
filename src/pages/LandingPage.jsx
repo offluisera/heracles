@@ -1,22 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 import {
   ArrowUpRight,
-  ShieldCheck,
-  TrendingUp,
   Zap,
   Check,
-  Timer,
-  Dumbbell,
-  ChevronDown,
-  MessageCircle,
-  Ghost,
-  Layers,
-  Sparkles,
-  Phone,
   Smartphone,
   Lock,
   Unlock,
@@ -40,6 +29,10 @@ import TypeMoment from '../components/landing/TypeMoment';
 import FeatureBento from '../components/landing/FeatureBento';
 import MobileStickyCta from '../components/landing/MobileStickyCta';
 import PrizeBox from '../components/landing/PrizeBox';
+import ComparisonSection from '../components/landing/sections/ComparisonSection';
+import SavingsCalculator from '../components/landing/sections/SavingsCalculator';
+import FaqSection from '../components/landing/sections/FaqSection';
+import SiteFooter from '../components/landing/sections/SiteFooter';
 import heroVideo from '../video/hero.mp4';
 import heroPoster from '../video/hero-poster.jpg';
 
@@ -77,12 +70,7 @@ export default function LandingPage() {
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   );
 
-  // Estado da Calculadora de Economia Líquida
-  const [simStudentsCount, setSimStudentsCount] = useState(250);
-  const [simTicket, setSimTicket] = useState(149.9);
 
-  // Estado do FAQ acordeão
-  const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
   // Transições de entrada suave nas seções
   useEffect(() => {
@@ -244,54 +232,6 @@ export default function LandingPage() {
     setShowLeadModal(true);
   };
 
-  const comparisonRows = [
-    {
-      criterion: 'Custo Inicial com Equipamento',
-      traditional: 'R$ 8.500 a R$ 18.000 em catracas, placas e leitores biométricos',
-      heracles: 'R$ 0,00 em hardware — opera direto em nuvem e no celular do aluno',
-    },
-    {
-      criterion: 'Recepção em Horário de Pico',
-      traditional: 'Filas na entrada, leitor que falha com suor ou calo na mão',
-      heracles: 'Acesso sem barreira física; validação automática na abertura da ficha',
-    },
-    {
-      criterion: 'Quem Entra Sem Pagar',
-      traditional: 'Passa por baixo da catraca ou entra no vácuo de outro aluno',
-      heracles: 'Entra no salão, mas a ficha digital não abre até a baixa no PIX',
-    },
-    {
-      criterion: 'Cobrança de Mensalidade Vencida',
-      traditional: 'Constrangimento de barrar o aluno na porta na frente de todos',
-      heracles: 'Semáforo preventivo avisa antes e manda chave PIX pelo WhatsApp',
-    },
-    {
-      criterion: 'Manutenção Técnica',
-      traditional: 'Braço de catraca quebrado e técnico cobrando taxa de visita',
-      heracles: 'Zero manutenção física; atualizações contínuas em nuvem inclusas',
-    },
-  ];
-
-  // Cálculos transparentes da calculadora
-  const estimatedHardwareSavings =
-    simStudentsCount <= 150 ? 9500 : simStudentsCount <= 500 ? 14800 : 24000;
-  const retainedStudents = Math.round(simStudentsCount * 0.04);
-  const preservedRevenue = retainedStudents * simTicket * 12;
-
-  // Plano recomendado pelo porte (mesma regra do custo abaixo)
-  const recommendedPlanName =
-    simStudentsCount <= 150 ? 'Spartan' : simStudentsCount <= 500 ? 'Titan' : 'Olympus';
-
-  // Custo da assinatura do plano recomendado
-  const recommendedPlanFee =
-    simStudentsCount <= 150
-      ? Number(cms_settings?.price_spartan || 149) * 12
-      : simStudentsCount <= 500
-      ? Number(cms_settings?.price_titan || 249) * 12
-      : Number(cms_settings?.price_olympus || 399) * 12;
-
-  const netAnnualSavings = estimatedHardwareSavings + preservedRevenue - recommendedPlanFee;
-
   const plansList = [
     {
       id: 'spartan',
@@ -354,28 +294,6 @@ export default function LandingPage() {
     },
   ];
 
-  const faqList = [
-    {
-      q: 'Se não tem catraca, quem não pagou entra e treina do mesmo jeito?',
-      a: 'Não. O aluno entra na academia, mas ninguém consegue treinar com intensidade sem olhar a ficha de exercícios no celular. Quando a mensalidade está vencida, a ficha inteira fica bloqueada exibindo a chave PIX da academia. Para saber a carga e as séries do dia, o aluno precisa regularizar no balcão.',
-    },
-    {
-      q: 'O aluno precisa baixar aplicativo pesado na Google Play ou App Store?',
-      a: 'Não. O HERACLES roda como Progressive Web App (PWA) direto no navegador do celular (Chrome ou Safari). O aluno acessa em 1 segundo via link ou QR Code na recepção, sem ocupar memória do aparelho e sem senhas complicadas (basta o CPF).',
-    },
-    {
-      q: 'E se a internet da academia ou do aluno cair no horário de pico?',
-      a: 'O sistema foi construído com arquitetura Offline-First. As fichas já abertas ficam armazenadas no cache local do aparelho do aluno e o painel da recepção continua operando normalmente, sincronizando os pagamentos com o servidor assim que a rede retornar.',
-    },
-    {
-      q: 'Quanto tempo leva para migrar minha base atual de alunos?',
-      a: 'Menos de 24 horas. Nossa equipe realiza a importação da sua planilha de alunos, planos e fichas sem custo de implantação. No dia seguinte sua academia já pode operar no padrão zero catraca.',
-    },
-    {
-      q: 'Os dados financeiros da minha academia ficam seguros?',
-      a: 'Sim. Todos os registros são sincronizados com o Google Cloud Firestore em servidores de alta segurança localizados em São Paulo (sa-east1), com criptografia em trânsito e backups automáticos diários.',
-    },
-  ];
 
   return (
     <main
@@ -710,235 +628,9 @@ export default function LandingPage() {
         ]}
       />
 
-      {/* =====================================================================
-          SEÇÃO 02 (#comparativo): COMPARATIVO EDITORIAL (CATRACAS VS. HERACLES)
-         ===================================================================== */}
-      <section
-        id="comparativo"
-        data-kinetic-section
-        className="max-w-[1440px] mx-auto px-4 sm:px-8 py-20 border-b border-white/[0.08]"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-12">
-          <div className="lg:col-span-7">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#CCFF00]">
-              Comparativo Direto
-            </span>
-            <KineticText
-              as="h2"
-              text="Catraca custa caro e não cobra ninguém."
-              className="font-display-heracles text-3xl sm:text-5xl uppercase mt-2 leading-[0.98]"
-            />
-          </div>
-          <div className="lg:col-span-5">
-            <p className="text-sm text-[#8E8E93] leading-relaxed">
-              O aluno moderno não treina sem o celular. Ao trocar a catraca pela ficha digital com semáforo financeiro, você zera a manutenção de hardware e coloca a cobrança no bolso do aluno.
-            </p>
-          </div>
-        </div>
+      <ComparisonSection />
 
-        {/* Tabela Comparativa Editorial */}
-        <div data-kinetic-item className="bg-[#161616] border border-white/[0.08] overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-white/[0.08] bg-[#101010] text-xs font-bold uppercase tracking-wider">
-                <th className="py-4 px-5 text-[#8E8E93] w-1/4">O Que Muda</th>
-                <th className="py-4 px-5 text-[#8E8E93] w-3/8 border-l border-white/[0.08]">
-                  Catracas & Fichas de Papel
-                </th>
-                <th className="py-4 px-5 text-[#CCFF00] w-3/8 border-l border-white/[0.08] bg-[#1F1F1F]/60">
-                  Com o HERACLES
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-white/[0.07] text-xs sm:text-sm">
-              {comparisonRows.map((row, i) => (
-                <tr key={i} className="hover:bg-[#1F1F1F]/40 transition-colors">
-                  <td className="py-4 px-5 font-bold text-white text-xs">
-                    {row.criterion}
-                  </td>
-                  <td className="py-4 px-5 text-[#8E8E93] border-l border-white/[0.08]">
-                    {row.traditional}
-                  </td>
-                  <td className="py-4 px-5 text-white font-semibold border-l border-white/[0.08] bg-[#1F1F1F]/20">
-                    <div className="flex items-start gap-2.5">
-                      <Check className="w-4 h-4 text-[#CCFF00] shrink-0 mt-0.5 stroke-[2.5]" />
-                      <span>{row.heracles}</span>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          SEÇÃO 03 (#calculadora): CALCULADORA DE ECONOMIA LÍQUIDA
-         ===================================================================== */}
-      <section
-        id="calculadora"
-        data-kinetic-section
-        className="max-w-[1440px] mx-auto px-4 sm:px-8 py-20 border-b border-white/[0.08]"
-      >
-        <div className="bg-[#161616] border border-white/[0.08] p-6 sm:p-10 space-y-8">
-          <div className="max-w-2xl space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#CCFF00]">
-              Simulação de Retorno Financeiro
-            </span>
-            <KineticText
-              as="h2"
-              text="Calcule a economia real no caixa da sua academia"
-              className="font-display-heracles text-3xl sm:text-5xl uppercase leading-[0.98]"
-            />
-            <p className="text-xs sm:text-sm text-[#8E8E93]">
-              Simule a economia em equipamentos físicos e a receita preservada pelo radar de ausentes, já subtraindo o custo da assinatura do software.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Controles de Entrada */}
-            <div className="lg:col-span-5 space-y-5">
-              <div role="group" aria-labelledby="calc-porte">
-                <div className="text-xs font-bold uppercase tracking-wider text-white flex items-center justify-between mb-2">
-                  <span id="calc-porte">Porte da academia</span>
-                  <span className="text-[#CCFF00] num-tabular text-sm">
-                    {simStudentsCount} alunos ativos
-                  </span>
-                </div>
-                <div className="grid grid-cols-4 gap-2">
-                  {[100, 250, 500, 800].map((qty) => (
-                    <button
-                      key={qty}
-                      type="button"
-                      onClick={() => setSimStudentsCount(qty)}
-                      aria-pressed={simStudentsCount === qty}
-                      aria-label={`${qty} alunos`}
-                      className={`btn-tactile min-h-[44px] num-tabular text-sm font-bold border ${
-                        simStudentsCount === qty
-                          ? 'bg-[#CCFF00] text-[#101010] border-[#CCFF00]'
-                          : 'bg-[#101010] text-white border-white/[0.1] hover:bg-[#1F1F1F]'
-                      }`}
-                    >
-                      {qty}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="calc-ticket"
-                  className="text-xs font-bold uppercase tracking-wider text-white flex items-center justify-between mb-2"
-                >
-                  <span>Mensalidade média</span>
-                  <span className="text-[#CCFF00] num-tabular text-sm">
-                    {formatBRL(simTicket)}
-                  </span>
-                </label>
-                <input
-                  id="calc-ticket"
-                  type="range"
-                  min="80"
-                  max="260"
-                  step="5"
-                  value={simTicket}
-                  onChange={(e) => setSimTicket(Number(e.target.value))}
-                  className="hrc-range w-full cursor-pointer"
-                  style={{ '--fill': `${((simTicket - 80) / 180) * 100}%` }}
-                />
-                <div className="flex justify-between text-[10px] text-[#8E8E93] num-tabular mt-1" aria-hidden="true">
-                  <span>R$ 80</span>
-                  <span>R$ 260</span>
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => openLeadForPlan(`${simStudentsCount} alunos`)}
-                  className="btn-tactile w-full min-h-[48px] px-4 bg-[#CCFF00] hover:bg-[#B8E600] text-[#101010] text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2"
-                >
-                  <span>Ver demonstração para {simStudentsCount} alunos</span>
-                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-
-            {/* Resultado: número principal grande + a conta aberta (sem caixa-preta) */}
-            <div
-              className="lg:col-span-7 border border-white/[0.08] bg-[#101010]"
-              aria-live="polite"
-            >
-              <div className="p-5 sm:p-8 border-b border-white/[0.08]">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-[#CCFF00]">
-                  Economia líquida no 1º ano
-                </span>
-                <KineticNumber
-                  value={netAnnualSavings}
-                  formatter={formatBRL}
-                  className="num-tabular font-display-heracles text-5xl sm:text-7xl leading-none text-[#CCFF00] mt-3 block"
-                />
-                <span className="text-xs sm:text-sm text-[#8E8E93] mt-3 block">
-                  Cerca de{' '}
-                  <span className="text-white font-bold num-tabular">
-                    {formatBRL(Math.max(0, netAnnualSavings) / 12)}
-                  </span>{' '}
-                  por mês a mais no caixa, já pagando o plano {recommendedPlanName}.
-                </span>
-              </div>
-
-              <dl className="divide-y divide-white/[0.06] text-xs sm:text-sm">
-                {[
-                  {
-                    sign: '+',
-                    label: 'Catracas e leitores que você não compra',
-                    hint: 'Equipamento e manutenção',
-                    value: estimatedHardwareSavings,
-                  },
-                  {
-                    sign: '+',
-                    label: 'Mensalidades salvas pelo radar',
-                    hint: `${retainedStudents} alunos que deixariam de pagar`,
-                    value: preservedRevenue,
-                  },
-                  {
-                    sign: '−',
-                    label: `Plano ${recommendedPlanName} por 12 meses`,
-                    hint: 'Assinatura do HERACLES',
-                    value: recommendedPlanFee,
-                    minus: true,
-                  },
-                ].map((row) => (
-                  <div key={row.label} className="flex items-center justify-between gap-4 px-5 sm:px-8 py-3.5">
-                    <dt className="flex items-start gap-3 min-w-0">
-                      <span
-                        aria-hidden="true"
-                        className={`w-5 shrink-0 font-bold num-tabular ${
-                          row.minus ? 'text-[#EF4444]' : 'text-[#22C55E]'
-                        }`}
-                      >
-                        {row.sign}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-white font-semibold">{row.label}</span>
-                        <span className="block text-[11px] text-[#8E8E93]">{row.hint}</span>
-                      </span>
-                    </dt>
-                    <dd
-                      className={`num-tabular font-bold whitespace-nowrap ${
-                        row.minus ? 'text-[#8E8E93]' : 'text-white'
-                      }`}
-                    >
-                      {row.minus ? '− ' : ''}
-                      {formatBRL(row.value)}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          </div>
-        </div>
-      </section>
+      <SavingsCalculator cms_settings={cms_settings} openLeadForPlan={openLeadForPlan} />
 
       {/* =====================================================================
           SEÇÃO 04 (#como-funciona): NOTEBOOK ABRE NO SCROLL + PAINEL AO VIVO EM 4 PASSOS
@@ -1082,78 +774,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* =====================================================================
-          SEÇÃO 07 (#faq): PERGUNTAS FREQUENTES DA DIRETORIA
-         ===================================================================== */}
-      <section
-        id="faq"
-        data-kinetic-section
-        className="max-w-[1440px] mx-auto px-4 sm:px-8 py-20 border-b border-white/[0.08]"
-      >
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-5 space-y-3">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#CCFF00]">
-              Perguntas Frequentes
-            </span>
-            <KineticText
-              as="h2"
-              text="Dúvidas antes de começar"
-              className="font-display-heracles text-3xl sm:text-5xl uppercase leading-tight"
-            />
-            <p className="text-sm text-[#8E8E93] leading-relaxed">
-              Respostas claras sobre segurança, controle de acesso, funcionamento offline e migração da sua base.
-            </p>
-          </div>
-
-          <div
-            data-kinetic-item
-            className="lg:col-span-7 divide-y divide-white/[0.08] border border-white/[0.08] bg-[#161616]"
-          >
-            {faqList.map((item, idx) => {
-              const isOpen = openFaqIndex === idx;
-              return (
-                <div key={idx}>
-                  <h3>
-                    <button
-                      type="button"
-                      id={`faq-q-${idx}`}
-                      onClick={() => setOpenFaqIndex(isOpen ? -1 : idx)}
-                      aria-expanded={isOpen}
-                      aria-controls={`faq-a-${idx}`}
-                      className="group w-full min-h-[56px] px-5 sm:px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-white/[0.02] transition-colors"
-                    >
-                      <span className="text-sm sm:text-base font-bold text-white">
-                        {item.q}
-                      </span>
-                      <ChevronDown
-                        aria-hidden="true"
-                        className={`w-4 h-4 text-[#CCFF00] shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                  </h3>
-                  {/* Altura animada com grid 0fr -> 1fr (sem medir em JS) */}
-                  <div
-                    id={`faq-a-${idx}`}
-                    role="region"
-                    aria-labelledby={`faq-q-${idx}`}
-                    inert={!isOpen}
-                    className="grid transition-[grid-template-rows] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-                    style={{ gridTemplateRows: isOpen ? '1fr' : '0fr' }}
-                  >
-                    <div className="overflow-hidden">
-                      <p className="mx-5 sm:mx-6 mb-5 pt-3 border-t border-white/[0.06] text-xs sm:text-sm text-[#8E8E93] leading-relaxed">
-                        {item.a}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+      <FaqSection />
 
       {/* =====================================================================
           SEÇÃO 08 (#demonstracao): CONVERSÃO FINAL
@@ -1200,111 +821,7 @@ export default function LandingPage() {
       {/* Assinatura gigante acima do rodapé (estilo tasteskill.dev: largura toda, letras sobem) */}
       <KineticMonumentalWordmark word="HERACLES" />
 
-      {/* RODAPÉ LIMPO E INSTITUCIONAL */}
-      <footer className="bg-[#101010] pt-12 pb-8">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 space-y-10">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-xs">
-            <div className="space-y-3">
-              <span className="font-display-heracles text-2xl text-white block">
-                HERACLES<span className="text-[#CCFF00]">.</span>
-              </span>
-              <p className="text-[#8E8E93] leading-relaxed">
-                Sistema operacional para academias de musculação e centros de alta performance. Zero catraca, baixa PIX instantânea e retenção real.
-              </p>
-            </div>
-
-            <div className="space-y-2.5">
-              <span className="font-bold uppercase tracking-wider text-white block">
-                Navegação
-              </span>
-              <ul className="text-[#8E8E93]">
-                <li>
-                  <a href="#como-funciona" className="inline-flex items-center min-h-[40px] transition-colors hover:text-white">
-                    Como Funciona
-                  </a>
-                </li>
-                <li>
-                  <a href="#aluno-app" className="inline-flex items-center min-h-[40px] transition-colors hover:text-white">
-                    App do Aluno
-                  </a>
-                </li>
-                <li>
-                  <a href="#comparativo" className="inline-flex items-center min-h-[40px] transition-colors hover:text-white">
-                    Catraca vs. HERACLES
-                  </a>
-                </li>
-                <li>
-                  <a href="#calculadora" className="inline-flex items-center min-h-[40px] transition-colors hover:text-white">
-                    Calculadora de Retorno
-                  </a>
-                </li>
-                <li>
-                  <a href="#planos" className="inline-flex items-center min-h-[40px] transition-colors hover:text-white">
-                    Planos Comerciais
-                  </a>
-                </li>
-                <li>
-                  <a href="#faq" className="inline-flex items-center min-h-[40px] transition-colors hover:text-white">
-                    Perguntas Frequentes
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div className="space-y-2.5">
-              <span className="font-bold uppercase tracking-wider text-white block">
-                Contato & Demonstração
-              </span>
-              <ul className="text-[#8E8E93]">
-                <li>
-                  <button
-                    type="button"
-                    onClick={() => openLeadForPlan('Rodapé')}
-                    className="inline-flex items-center min-h-[40px] text-left transition-colors hover:text-[#CCFF00]"
-                  >
-                    Agendar Demonstração
-                  </button>
-                </li>
-                <li>
-                  <a
-                    href="https://wa.me/5511999999999?text=Ol%C3%A1!%20Gostaria%20de%20conhecer%20o%20HERACLES."
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center min-h-[40px] transition-colors hover:text-white"
-                  >
-                    Falar no WhatsApp
-                  </a>
-                </li>
-              </ul>
-            </div>
-
-            <div className="space-y-2.5">
-              <span className="font-bold uppercase tracking-wider text-white block">
-                Acesso de Clientes
-              </span>
-              <p className="text-[#8E8E93] leading-relaxed mb-2">
-                Já é parceiro ou aluno de uma academia do ecossistema?
-              </p>
-              <Link
-                to="/login"
-                className="btn-tactile inline-flex items-center min-h-[44px] px-4 bg-[#161616] hover:bg-white hover:text-[#101010] text-white border border-white/[0.1] text-xs font-bold uppercase tracking-wider"
-              >
-                Entrar no Sistema
-              </Link>
-            </div>
-          </div>
-
-          <div className="pt-8 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8E8E93]">
-            <p>© {new Date().getFullYear()} HERACLES. Todos os direitos reservados.</p>
-            <nav aria-label="Documentos legais" className="flex items-center gap-4">
-              <Link to="/termos" className="hover:text-white">Termos de uso</Link>
-              <Link to="/privacidade" className="hover:text-white">Privacidade</Link>
-              <Link to="/status" className="hover:text-white">Status</Link>
-            </nav>
-            <p className="font-mono text-[11px]">SÃO PAULO / BRASIL • CLOUD FIRESTORE SA-EAST1</p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter openLeadForPlan={openLeadForPlan} />
 
       {/* CTA fixo no celular (some no hero, no CTA final e no rodapé) */}
       <MobileStickyCta onClick={() => openLeadForPlan('Botão fixo (celular)')} />

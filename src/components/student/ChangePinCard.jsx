@@ -1,5 +1,5 @@
 // O aluno troca o próprio PIN (6 números), confirmando o PIN atual
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { KeyRound } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
 

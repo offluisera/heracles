@@ -1,5 +1,4 @@
 // Indique um amigo: código do aluno + mensagem pronta no WhatsApp
-import React from 'react';
 import { Gift, Copy, MessageCircle } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
 import { referralCode } from '../../utils/growth';

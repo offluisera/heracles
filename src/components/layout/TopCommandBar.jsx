@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Dumbbell,
@@ -8,10 +8,7 @@ import {
   CheckCircle2,
   LogOut,
   ArrowUpRight,
-  Cloud,
   ChevronRight,
-  ShieldCheck,
-  Building2,
   ArrowLeft,
   Menu,
   X,

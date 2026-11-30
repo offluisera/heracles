@@ -1,5 +1,4 @@
 // Gráfico de linha simples (SVG) para uma medida ao longo do tempo. Imprime em cor escura no PDF.
-import React from 'react';
 
 const W = 300;
 const H = 110;

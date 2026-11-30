@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { X, Edit3, Building2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { X, Edit3 } from 'lucide-react';
 
 export default function EditTenantModal({ isOpen, onClose, academy, onSubmit }) {
   const [form, setForm] = useState({

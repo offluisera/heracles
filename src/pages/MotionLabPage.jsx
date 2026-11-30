@@ -1,5 +1,4 @@
 // Laboratório (só em desenvolvimento): todos os padrões de movimento lado a lado, para conferir.
-import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PATTERNS } from '../lib/motion/patterns';
 import ExerciseAnimation from '../components/motion/ExerciseAnimation';

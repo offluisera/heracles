@@ -1,4 +1,3 @@
-import React from 'react';
 import { formatBRL } from '../../../utils/formatters';
 
 const PLAN_LABELS = {

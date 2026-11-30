@@ -1,5 +1,5 @@
 // Faixa de aviso quando o master marca o sistema como instável, fora do ar ou em manutenção
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, X } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';

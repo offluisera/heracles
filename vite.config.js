@@ -8,6 +8,10 @@ export default defineConfig({
     // o Firestore 13 puxa o re2js (257 KB) só para "pipelines", que não usamos
     alias: { re2js: fileURLToPath(new URL('./src/lib/re2js-lite.js', import.meta.url)) },
   },
+  test: {
+    // as regras do Firestore têm comando próprio (precisam do emulador)
+    include: ['src/**/*.test.{js,jsx}'],
+  },
   server: {
     port: 5173,
     host: true,
@@ -21,6 +25,8 @@ export default defineConfig({
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined;
           if (/[\\/]node_modules[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return 'vendor-react';
+          // Firestore é a maior parte: em pacote próprio, uma atualização do Auth não invalida o resto do cache
+          if (/[\\/]node_modules[\\/](@firebase[\\/](firestore|webchannel-wrapper)|firebase[\\/]firestore)[\\/]/.test(id)) return 'vendor-firestore';
           if (/[\\/]node_modules[\\/](firebase|@firebase|idb)[\\/]/.test(id)) return 'vendor-firebase';
           if (/[\\/]node_modules[\\/]gsap[\\/]/.test(id)) return 'vendor-motion';
           if (/[\\/]node_modules[\\/]lucide-react[\\/]/.test(id)) return 'vendor-icons';

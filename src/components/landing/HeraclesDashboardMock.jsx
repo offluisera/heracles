@@ -2,7 +2,7 @@
 // Réplica animada do /gym/painel para rodar dentro da tela do notebook.
 // Tamanho de projeto fixo: 1440 x 947 (NotebookScroll escala e posiciona).
 // Sem dependência de store/rotas: tudo aqui é dado de demonstração.
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard,
   Users,

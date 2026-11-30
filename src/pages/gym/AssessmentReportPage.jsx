@@ -1,5 +1,5 @@
 // Avaliação física do aluno: evolução em gráficos, tabela de todas as avaliações e PDF para entregar
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, FileDown, Plus } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';

@@ -1,6 +1,5 @@
 // src/components/student/BlockedCard.jsx
 // Trava inteligente: mensalidade vencida bloqueia a ficha e mostra PIX
-import React from 'react';
 import { Lock, Copy, Check, MessageCircle } from 'lucide-react';
 import StatusPill from '../gym/StatusPill';
 import { formatBRL, formatDateBR, buildWhatsAppUrl } from '../../utils/formatters';

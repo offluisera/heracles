@@ -1,6 +1,6 @@
 // src/pages/gym/PlansPage.jsx
 // Planos que a academia vende (Mensal, Trimestral...). Diretor e master editam; a equipe só vê.
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, Pencil, Archive, RotateCcw, X, Tags } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
 import { formatBRL } from '../../utils/formatters';

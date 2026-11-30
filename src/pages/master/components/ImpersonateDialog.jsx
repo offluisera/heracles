@@ -1,5 +1,5 @@
 // Confirmação do "Entrar como": mostra quem, pede um motivo (vai para o registro) e avisa o limite de 30 min.
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LogIn, X, Clock } from 'lucide-react';
 
 export default function ImpersonateDialog({ user, academyName, onCancel, onConfirm }) {

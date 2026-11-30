@@ -1,5 +1,5 @@
 // Constantes e funções puras do estado do HERACLES (usadas pelo Provider e pelas ações).
-import { buildInitialSeedData, CATALOG_VERSION } from '../lib/seedData';
+import { buildBaseConfig, CATALOG_VERSION, SAMPLE_ACADEMY_IDS } from '../lib/baseConfig';
 import { buildExerciseCatalog, normalizeExerciseName } from '../lib/exerciseCatalog';
 
 export const STORAGE_KEY = 'heracles_olympic_store_v1';
@@ -37,7 +37,7 @@ export function readValidSession(currentStore) {
 // Store vazio do login real: só configuração (planos, textos do site); o resto vem do Firestore
 export const ACADEMY_SCOPED = ['students', 'payments', 'expenses', 'workout_sheets', 'assessments', 'workout_logs', 'classes', 'class_bookings', 'checkins', 'products', 'coupons', 'ranking', 'instructors'];
 // planos padrão (usados enquanto a academia não salvou os próprios)
-export const DEFAULT_PLANS = buildInitialSeedData().plans.map(({ academy_id, ...p }) => ({ ...p, is_default: true }));
+export const DEFAULT_PLANS = buildBaseConfig().plans.map(({ academy_id, ...p }) => ({ ...p, is_default: true }));
 export const sortPlans = (list) => [...list].sort((a, b) => Number(a.duration_days) - Number(b.duration_days));
 
 // demo: quando a biblioteca padrão cresce, junta os exercícios novos uma vez só (sem trazer de volta os removidos depois)
@@ -72,9 +72,8 @@ export function emptyRealStore(seed) {
 
 // ids do conjunto de exemplo (para carregar e apagar)
 export function sampleIds() {
-  const seed = buildInitialSeedData();
-  return {
-    academies: seed.academies.map((a) => a.id),
-    invoices: seed.saas_invoices.map((i) => i.id),
-  };
+  return { academies: [...SAMPLE_ACADEMY_IDS] };
 }
+
+// snapshot do Firestore -> lista de objetos com id
+export const toList = (snap) => snap.docs.map((d) => ({ id: d.id, ...d.data() }));

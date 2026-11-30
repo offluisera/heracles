@@ -1,6 +1,6 @@
 // src/pages/master/AuditPage.jsx
 // Registro de ações do painel master: quem fez o quê e quando (com busca, filtro e CSV).
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Download, Search, ScrollText } from 'lucide-react';
 import { downloadCSV } from '../../utils/csv';
 

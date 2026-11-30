@@ -1,5 +1,5 @@
 // src/pages/gym/GymLayout.jsx
-import React, { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, Navigate, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { useHeracles } from '../../context/HeraclesContext';
@@ -49,6 +49,8 @@ export default function GymLayout() {
       );
     });
     return () => mm.revert();
+    // anima só quando chega um aviso novo (id muda)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toast?.id]);
 
   // Defesa em profundidade: restringe painel a gym_admin, instructor e super_admin

@@ -1,7 +1,7 @@
 // Avisos de vencimento: alunos que vencem hoje ou nos próximos 3 dias.
 // Cada aviso abre o WhatsApp com a mensagem pronta e o PIX copia e cola do valor da mensalidade.
 // (Envio 100% automático exige a API oficial do WhatsApp e um servidor; aqui é 1 clique por aluno.)
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { BellRing, MessageCircle, Check, QrCode, Copy } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
 import { buildWhatsAppUrl, formatBRL, formatDateBR } from '../../utils/formatters';

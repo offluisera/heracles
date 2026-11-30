@@ -48,7 +48,7 @@ function splitLine(line, sep) {
 
 export function parseTable(text) {
   const lines = String(text || '')
-    .replace(/^﻿/, '')
+    .replace(new RegExp('^' + String.fromCharCode(0xfeff)), '') // tira o BOM que o Excel coloca no CSV
     .split(/\r?\n/)
     .filter((l) => l.trim());
   if (lines.length === 0) return { headers: [], rows: [] };

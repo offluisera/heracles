@@ -1,6 +1,5 @@
 // src/components/student/StudentSidebar.jsx
 // Navegação do App do Aluno — barra lateral neon (desktop) + barra inferior com "+" (celular)
-import React from 'react';
 import { Link } from 'react-router-dom';
 import {
   LogOut,

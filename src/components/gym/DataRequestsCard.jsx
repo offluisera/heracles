@@ -1,5 +1,5 @@
 // LGPD: pedidos de exclusão de dados feitos pelos alunos no app (some quando não há pedidos)
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
 import { formatDateBR } from '../../utils/formatters';

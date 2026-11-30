@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useHeracles } from '../context/HeraclesContext';
 import { evaluateStudentSemaphore } from '../utils/semaphore';
 import { getTodayISO } from '../utils/formatters';
+import { addMoney } from '../utils/money';
 
 const weekOfMonth = (iso) => {
   if (!iso) return 0;
@@ -60,7 +61,7 @@ export function useGymMetrics() {
     const expenses = weeklyExpenses.reduce((a, b) => a + b, 0);
 
     const by = (k) => students.filter((s) => s.sem.paymentStatus === k);
-    const sum = (arr) => arr.reduce((a, s) => a + Number(s.plan_price || 0), 0);
+    const sum = (arr) => arr.reduce(addMoney('plan_price'), 0);
 
     const missing = students
       .filter((s) => s.sem.isMissing10d)

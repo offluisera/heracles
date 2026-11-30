@@ -78,7 +78,7 @@ for (let f = 0; f < nFrames; f++) {
     const touches = gy0 <= 1 || gx0 <= 1 || gx1 >= W - 2 || gy1 >= H - 2;
     if (!touches) {
       const L = [], R = [], T = [], B = [];
-      const hy = gy1 - gy0, wx = gx1 - gx0;
+      const hy = gy1 - gy0;
       for (let y = Math.round(gy0 + hy * 0.2); y <= gy0 + hy * 0.8; y++) {
         let xl = -1, xr = -1;
         for (let x = gx0; x <= gx1; x++) if (green[y * W + x]) { if (xl < 0) xl = x; xr = x; }

@@ -2,7 +2,7 @@
 // Botão fixo no rodapé do celular (< 768px), no estilo do CTA fixo do Dropset.
 // Aparece depois que o hero sai da tela e some quando o CTA final (#demonstracao)
 // ou o rodapé entram, para o mesmo botão nunca aparecer duas vezes na tela.
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 
 export default function MobileStickyCta({ onClick }) {

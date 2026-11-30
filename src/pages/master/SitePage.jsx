@@ -1,7 +1,7 @@
 // src/pages/master/SitePage.jsx
 // Studio CMS: edita os textos e preços que o site institucional realmente usa
 // (hero, faixa de promoção, preços dos planos e WhatsApp de contato).
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Save, ExternalLink, CheckCircle2, RotateCcw, Zap } from 'lucide-react';
 import { formatBRL } from '../../utils/formatters';
 import { DEFAULT_SITE_COPY, resolveSiteCopy } from '../../lib/siteCopy';

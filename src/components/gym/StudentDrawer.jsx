@@ -1,17 +1,12 @@
 // src/components/gym/StudentDrawer.jsx
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useHeracles } from '../../context/HeraclesContext';
 import {
   X,
-  User,
-  Calendar,
-  CreditCard,
-  Phone,
   MessageCircle,
   Activity,
   Dumbbell,
-  Clock,
   Flame,
   Check,
   UserX,
@@ -267,7 +262,7 @@ export default function StudentDrawer({
               Anamnese & Restrições Médicas
             </div>
             <p className="text-white/80 leading-relaxed">
-              {student.medical_notes || 'Sem restrições relatadas na anamnese.'}
+              {student.medical_notes || 'Anamnese não preenchida.'}
             </p>
           </div>
         </div>

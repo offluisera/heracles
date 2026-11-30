@@ -1,14 +1,12 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { multiUnitError } from '../../lib/license';
 import {
   Users,
   Plus,
-  Shield,
   Search,
   LogIn,
   Trash2,
   KeyRound,
-  CheckCircle2,
   X,
   Pencil,
   Power,

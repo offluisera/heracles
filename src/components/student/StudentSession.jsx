@@ -1,6 +1,6 @@
 // src/components/student/StudentSession.jsx
 // Treino em andamento: checklist, cronômetro de sessão, descanso e carga (kg)
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ArrowLeft, Check, CheckCircle2, RotateCcw, Timer, Clock, PlayCircle, ChevronUp } from 'lucide-react';
 import ExerciseAnimation from '../motion/ExerciseAnimation';

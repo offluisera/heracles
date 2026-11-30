@@ -1,13 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
-  Wallet,
-  RotateCcw,
   Search,
-  ExternalLink,
-  CheckCircle2,
   Receipt,
   Download,
-  AlertCircle,
 } from 'lucide-react';
 import { formatBRL, formatDateBR } from '../../utils/formatters';
 import PlanBadge from './components/PlanBadge';

@@ -1,5 +1,5 @@
 // Campo de exercício com sugestões do catálogo (no tema HERACLES). Teclado: ↑ ↓ Enter Esc.
-import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Dumbbell } from 'lucide-react';
 import { normalizeExerciseName } from '../../lib/exerciseCatalog';

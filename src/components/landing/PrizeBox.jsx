@@ -2,7 +2,7 @@
 // Box de prêmios do dono da academia (planos Titan e Olympus).
 // Uma vitrine: a caixa em destaque e 4 miniaturas (caneta, adesivos, chaveiro, caderno).
 // Passar o mouse / focar numa miniatura troca a imagem grande (cross-fade).
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Gift } from 'lucide-react';
 import caixa from '../../box/heracles-mockup-caixa-preta.svg';
 import canetas from '../../box/heracles-mockup-canetas.svg';

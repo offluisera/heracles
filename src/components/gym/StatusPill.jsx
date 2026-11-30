@@ -1,5 +1,4 @@
 // src/components/gym/StatusPill.jsx
-import React from 'react';
 
 const STATUS_CONFIG = {
   ok: {

@@ -1,122 +1,40 @@
 // Operação da academia: planos, configurações, mensalidades, caixa, recepção, aulas, balcão, cupons, importação e matrícula.
 // Recebe o contexto (estado + ações já montadas) e devolve as ações desta área.
 import {
-  collection,
   doc,
-  getDocs,
   setDoc,
   updateDoc,
   deleteDoc,
-  onSnapshot,
   runTransaction,
   writeBatch,
   increment,
-  query,
-  where,
-  limit,
-  orderBy,
 } from 'firebase/firestore';
-import { db, isFirebaseConfigured } from '../../lib/firebase';
-import { IS_DEMO } from '../../lib/env';
+import { db } from '../../lib/firebase';
 import {
   REAL_AUTH,
-  watchAuth,
-  signInStaff,
-  signInStudent,
-  signOutAll,
-  createAuthAccount,
-  changeAccountPassword,
-  requestPasswordReset,
-  studentEmail,
-  genPin,
-  changeOwnPin,
-  weakPinReason,
-  deleteOwnAccount,
 } from '../../lib/realAuth';
-import { TERMS_VERSION } from '../../lib/legal';
-import { buildInitialSeedData, CATALOG_VERSION } from '../../lib/seedData';
-import { buildExerciseCatalog, normalizeExerciseName } from '../../lib/exerciseCatalog';
 import { addDaysISO, cleanCPF, diffDaysFromToday, getTodayISO, formatBRL } from '../../utils/formatters';
 import { evaluateStudentSemaphore } from '../../utils/semaphore';
 import { checkCoupon, findByReferralCode, normalizeCouponCode } from '../../utils/growth';
-import { monthKeyNow, shortName } from '../../lib/ranking';
-import { limitError } from '../../lib/license';
-import { regionOfItems, estimateCalories } from '../../utils/workoutInsights';
 import { bookingForCheckin } from '../../utils/classSchedule';
 import {
-  STORAGE_KEY,
-  SESSION_KEY,
-  SESSION_TTL_MS,
-  IMPERSONATION_TTL_MS,
-  AUDIT_MAX,
-  LEGACY_INVOICE_IDS,
-  readValidSession,
-  ACADEMY_SCOPED,
-  DEFAULT_PLANS,
   sortPlans,
-  mergeCatalog,
-  missingCatalogItems,
-  emptyRealStore,
-  sampleIds,
 } from '../shared';
+import { newId } from '../../utils/ids';
+import { lineTotal, money } from '../../utils/money';
 
 export function createAcademyActions(c) {
   const {
     store,
     setStore,
     session,
-    setSession,
-    me,
-    meRole,
-    authUid,
-    scopeAcademyId,
     firebaseConnected,
-    setFirebaseConnected,
-    firebaseConnectedRef,
-    toList,
     showToast,
     logAction,
     syncFailed,
     commitInChunks,
-    writeSampleData,
-    seedCatalogIfEmpty,
-    getStudentWorkoutSheet,
-    DEMO_ONLY_MSG,
-    logout,
-    loginAdmin,
-    loginStudentByCPF,
-    selectActiveStudentForPreview,
-    selectActiveAcademy,
-    masterGuard,
-    createStaffUserReal,
-    updateStaffUserReal,
-    deleteStaffUserReal,
     createStudentAccessReal,
-    createStudentAccess,
-    resetStudentPin,
-    changeMyPin,
-    createStaffUser,
-    deleteStaffUser,
-    updateStaffUser,
-    impersonateStaffUser,
-    endImpersonation,
-    myTermsVersion,
-    needsTermsAcceptance,
-    acceptTerms,
-    setHealthConsent,
-    requestDataDeletion,
-    anonymizeStudent,
-    myStudent,
-    patchMyStudent,
-    setMonthGoal,
-    writeRankingEntry,
-    setRankingOptIn,
-    setMyReminder,
-    ENROLLMENT_FIELDS,
-    setEnrollment,
-    endEnrollment,
     assertPlanRoom,
-    reactivateEnrollment,
   } = c;
 
   // ---------- planos da academia ----------
@@ -132,7 +50,7 @@ export function createAcademyActions(c) {
     if (!(days >= 1 && days <= 730)) throw new Error('Duração entre 1 e 730 dias.');
     const now = new Date().toISOString();
     const saved = {
-      id: plan.id || `plan_${Date.now()}`,
+      id: plan.id || newId('plan'),
       academy_id: academyId,
       name,
       price: Math.round(price * 100) / 100,
@@ -209,7 +127,7 @@ export function createAcademyActions(c) {
     const newDueDate = addDaysISO(baseIso, durationDays);
 
     const newPayment = {
-      id: `pay_${Date.now()}`,
+      id: newId('pay'),
       academy_id: student.academy_id,
       student_id: student.id,
       student_name: student.name,
@@ -252,12 +170,12 @@ export function createAcademyActions(c) {
     const today = getTodayISO();
     const targetAcademy = academyId || session.academyId || 'acad_olympus';
     const newPayment = {
-      id: `pay_${Date.now()}`,
+      id: newId('pay'),
       academy_id: targetAcademy,
       student_id: null,
       student_name: 'Venda Balcão',
       description,
-      amount: Number(amount),
+      amount: money(amount),
       reference_due_date: today,
       month_key: today.slice(0, 7),
       payment_method: payment_method || 'pix',
@@ -329,7 +247,7 @@ export function createAcademyActions(c) {
     };
     if (recent) return { checkin: recent, duplicate: true, sem, classBooking: await markClass(recent) };
     const checkin = {
-      id: `chk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id: newId('chk'),
       academy_id: aid,
       student_id: studentId,
       student_name: student.name,
@@ -371,7 +289,7 @@ export function createAcademyActions(c) {
   const saveClass = async (cls) => {
     const aid = staffOnly();
     const item = {
-      id: cls.id || `cls_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id: cls.id || newId('cls'),
       academy_id: aid,
       name: String(cls.name || '').trim().slice(0, 40) || 'Aula',
       weekday: Number(cls.weekday),
@@ -420,7 +338,7 @@ export function createAcademyActions(c) {
     // contador de aulas reservadas (medalhas)
     const booked = Number(student.classes_booked || 0) + 1;
     setStore((prev) => ({ ...prev, students: prev.students.map((s) => (s.id === studentId ? { ...s, classes_booked: booked } : s)) }));
-    if (REAL_AUTH && db) updateDoc(doc(db, 'academies', student.academy_id, 'students', studentId), { classes_booked: booked }).catch(() => {});
+    if (REAL_AUTH && db) updateDoc(doc(db, 'academies', student.academy_id, 'students', studentId), { classes_booked: booked }).catch(syncFailed);
     showToast(`Vaga reservada: ${cls.name} às ${cls.start}.`);
     return booking;
   };
@@ -436,7 +354,7 @@ export function createAcademyActions(c) {
   const saveProduct = async (p) => {
     const aid = staffOnly();
     const item = {
-      id: p.id || `prd_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id: p.id || newId('prd'),
       academy_id: aid,
       name: String(p.name || '').trim().slice(0, 50) || 'Produto',
       price: Math.max(0, Number(p.price) || 0),
@@ -465,17 +383,17 @@ export function createAcademyActions(c) {
         throw new Error(`Estoque insuficiente de ${p.name} (${p.stock}).`);
       }
     }
-    const total = Math.round(lines.reduce((a, l) => a + Number(l.price) * Number(l.qty), 0) * 100) / 100;
+    const total = lineTotal(lines);
     const today = getTodayISO();
     const summary = lines.map((l) => `${l.qty}x ${l.name}`).join(', ');
     const payment = {
-      id: `pay_${Date.now()}`,
+      id: newId('pay'),
       academy_id: aid,
       kind: 'sale',
       student_id: null,
       student_name: buyer_name ? String(buyer_name).slice(0, 60) : 'Venda Balcão',
       description: `Balcão: ${summary}`.slice(0, 200),
-      items: lines.map((l) => ({ product_id: l.product_id, name: l.name, price: Number(l.price), qty: Number(l.qty) })),
+      items: lines.map((l) => ({ product_id: l.product_id, name: l.name, price: money(l.price), qty: Number(l.qty) })),
       amount: total,
       reference_due_date: today,
       month_key: today.slice(0, 7),
@@ -509,7 +427,7 @@ export function createAcademyActions(c) {
     if (code.length < 3) throw new Error('O código precisa ter pelo menos 3 letras ou números.');
     if ((store?.coupons || []).some((x) => x.id !== c.id && normalizeCouponCode(x.code) === code)) throw new Error('Já existe um cupom com esse código.');
     const item = {
-      id: c.id || `cpn_${Date.now()}`,
+      id: c.id || newId('cpn'),
       academy_id: aid,
       code,
       kind: c.kind === 'amount' ? 'amount' : 'percent',
@@ -534,11 +452,11 @@ export function createAcademyActions(c) {
     const today = getTodayISO();
     const targetAcademy = academyId || session.academyId || 'acad_olympus';
     const newExpense = {
-      id: `exp_${Date.now()}`,
+      id: newId('exp'),
       academy_id: targetAcademy,
       title,
       category: category || 'fixed',
-      amount: Number(amount),
+      amount: money(amount),
       month_key: today.slice(0, 7),
       paid_at: today,
     };
@@ -577,7 +495,7 @@ export function createAcademyActions(c) {
       medical_notes: d.medical_notes || '',
       plan_id: d.plan_id,
       plan_name: d.plan_name,
-      plan_price: Number(d.plan_price || 0),
+      plan_price: money(d.plan_price),
       plan_duration_days: Number(d.plan_duration_days || 30),
       due_date: d.due_date,
       workout_request: false,
@@ -640,17 +558,18 @@ export function createAcademyActions(c) {
       .join(' + ');
 
     const newStudent = {
-      id: `stu_${Date.now()}`,
+      id: newId('stu'),
       academy_id: targetAcademy,
       name: payload.name,
       cpf: cpfClean,
-      pin_password: cpfClean.length >= 4 ? cpfClean.slice(-4) : '1234',
+      // demo: 4 últimos do CPF; login real troca por PIN aleatório logo abaixo
+      pin_password: cpfClean.length >= 4 ? cpfClean.slice(-4) : null,
       phone: payload.phone,
-      birth_date: payload.birth_date || '1998-01-01',
-      medical_notes: payload.medical_notes || 'Sem restrições relatadas na anamnese.',
+      birth_date: payload.birth_date || null,
+      medical_notes: payload.medical_notes || '',
       plan_id: plan.id,
       plan_name: plan.name,
-      plan_price: Number(plan.price),
+      plan_price: money(plan.price),
       plan_duration_days: durationDays,
       due_date: dueDate,
       workout_request: true,
@@ -680,7 +599,7 @@ export function createAcademyActions(c) {
     let initialPayment = null;
     if (payload.first_payment_received) {
       initialPayment = {
-        id: `pay_${Date.now()}`,
+        id: newId('pay'),
         academy_id: targetAcademy,
         student_id: newStudent.id,
         student_name: newStudent.name,

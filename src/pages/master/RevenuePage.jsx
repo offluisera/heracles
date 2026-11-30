@@ -1,5 +1,5 @@
 // Receita e cancelamentos: receita recorrente mensal (MRR), churn e quanto cada academia rende
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import KpiCard from './components/KpiCard';
 import StatusBadge from './components/StatusBadge';
 import PlanBadge from './components/PlanBadge';

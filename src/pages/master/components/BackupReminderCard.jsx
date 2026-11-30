@@ -1,5 +1,5 @@
 // Lembrete semanal de backup (no plano Spark não há exportação agendada; no Blaze dá para automatizar)
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { DatabaseBackup } from 'lucide-react';
 
 export const BACKUP_EVERY_DAYS = 7;

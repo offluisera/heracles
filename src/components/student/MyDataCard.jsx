@@ -1,5 +1,5 @@
 // LGPD no app do aluno: termos, autorização dos dados de saúde e pedido de exclusão
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';

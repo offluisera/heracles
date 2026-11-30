@@ -1,26 +1,14 @@
 // Login, sessão, equipe, acesso do aluno e "Entrar como".
 // Recebe o contexto (estado + ações já montadas) e devolve as ações desta área.
 import {
-  collection,
   doc,
-  getDocs,
   setDoc,
   updateDoc,
-  deleteDoc,
-  onSnapshot,
-  runTransaction,
-  writeBatch,
-  increment,
-  query,
-  where,
-  limit,
-  orderBy,
 } from 'firebase/firestore';
-import { db, isFirebaseConfigured } from '../../lib/firebase';
+import { db } from '../../lib/firebase';
 import { IS_DEMO } from '../../lib/env';
 import {
   REAL_AUTH,
-  watchAuth,
   signInStaff,
   signInStudent,
   signOutAll,
@@ -31,33 +19,14 @@ import {
   genPin,
   changeOwnPin,
   weakPinReason,
-  deleteOwnAccount,
 } from '../../lib/realAuth';
-import { TERMS_VERSION } from '../../lib/legal';
-import { buildInitialSeedData, CATALOG_VERSION } from '../../lib/seedData';
-import { buildExerciseCatalog, normalizeExerciseName } from '../../lib/exerciseCatalog';
-import { addDaysISO, cleanCPF, diffDaysFromToday, getTodayISO, formatBRL } from '../../utils/formatters';
-import { evaluateStudentSemaphore } from '../../utils/semaphore';
-import { checkCoupon, findByReferralCode, normalizeCouponCode } from '../../utils/growth';
-import { monthKeyNow, shortName } from '../../lib/ranking';
-import { limitError } from '../../lib/license';
-import { regionOfItems, estimateCalories } from '../../utils/workoutInsights';
+import { cleanCPF } from '../../utils/formatters';
 import {
-  STORAGE_KEY,
   SESSION_KEY,
   SESSION_TTL_MS,
   IMPERSONATION_TTL_MS,
-  AUDIT_MAX,
-  LEGACY_INVOICE_IDS,
-  readValidSession,
-  ACADEMY_SCOPED,
-  DEFAULT_PLANS,
-  sortPlans,
-  mergeCatalog,
-  missingCatalogItems,
-  emptyRealStore,
-  sampleIds,
 } from '../shared';
+import { newId } from '../../utils/ids';
 
 export function createAccountActions(c) {
   const {
@@ -65,21 +34,8 @@ export function createAccountActions(c) {
     setStore,
     session,
     setSession,
-    me,
-    meRole,
-    authUid,
-    scopeAcademyId,
-    firebaseConnected,
-    setFirebaseConnected,
-    firebaseConnectedRef,
-    toList,
     showToast,
     logAction,
-    syncFailed,
-    commitInChunks,
-    writeSampleData,
-    seedCatalogIfEmpty,
-    getStudentWorkoutSheet,
   } = c;
 
   // ==========================================================
@@ -222,7 +178,7 @@ export function createAccountActions(c) {
     const old = (store?.removed_users || []).find((u) => (u.email || '').toLowerCase() === cleanMail);
     if (old) {
       await setDoc(doc(db, 'users', old.id), { ...profile, id: old.id }, { merge: true });
-      await requestPasswordReset(cleanMail).catch(() => {});
+      await requestPasswordReset(cleanMail).catch((err) => console.warn('Falha ao enviar o e-mail de nova senha:', err));
       logAction('staff_create', { target_id: old.id, target_name: profile.name, role: profile.role }, session);
       showToast(`Acesso de ${profile.name} reativado. Enviamos um e-mail para criar a senha.`);
       return { emailSent: true };
@@ -345,7 +301,7 @@ export function createAccountActions(c) {
       await changeOwnPin(cur, next);
       try {
         await updateDoc(doc(db, 'academies', student.academy_id, 'students', student.id), { pin_password: next });
-      } catch (err) {
+      } catch {
         // a recepção precisa do PIN gravado para gerar outro; se não gravou, volta o PIN antigo
         await changeOwnPin(next, cur).catch(() => {});
         throw new Error('Não foi possível salvar o PIN novo. Tente de novo.');
@@ -366,7 +322,7 @@ export function createAccountActions(c) {
       throw new Error('Já existe um operador cadastrado com este e-mail.');
     }
     const newUser = {
-      id: `usr_${Date.now()}`,
+      id: newId('usr'),
       name: name.trim(),
       email: cleanMail,
       password_plain: password_plain || 'heracles123',

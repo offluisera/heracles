@@ -3,146 +3,28 @@
 import {
   collection,
   doc,
-  getDocs,
   setDoc,
   updateDoc,
-  deleteDoc,
-  onSnapshot,
-  runTransaction,
   writeBatch,
   increment,
-  query,
-  where,
-  limit,
-  orderBy,
 } from 'firebase/firestore';
-import { db, isFirebaseConfigured } from '../../lib/firebase';
-import { IS_DEMO } from '../../lib/env';
-import {
-  REAL_AUTH,
-  watchAuth,
-  signInStaff,
-  signInStudent,
-  signOutAll,
-  createAuthAccount,
-  changeAccountPassword,
-  requestPasswordReset,
-  studentEmail,
-  genPin,
-  changeOwnPin,
-  weakPinReason,
-  deleteOwnAccount,
-} from '../../lib/realAuth';
-import { TERMS_VERSION } from '../../lib/legal';
-import { buildInitialSeedData, CATALOG_VERSION } from '../../lib/seedData';
-import { buildExerciseCatalog, normalizeExerciseName } from '../../lib/exerciseCatalog';
-import { addDaysISO, cleanCPF, diffDaysFromToday, getTodayISO, formatBRL } from '../../utils/formatters';
-import { evaluateStudentSemaphore } from '../../utils/semaphore';
-import { checkCoupon, findByReferralCode, normalizeCouponCode } from '../../utils/growth';
-import { monthKeyNow, shortName } from '../../lib/ranking';
-import { limitError } from '../../lib/license';
+import { db } from '../../lib/firebase';
+import { getTodayISO } from '../../utils/formatters';
+import { monthKeyNow } from '../../lib/ranking';
 import { regionOfItems, estimateCalories } from '../../utils/workoutInsights';
 import { rotateSheet } from '../../utils/workoutCycle';
-import {
-  STORAGE_KEY,
-  SESSION_KEY,
-  SESSION_TTL_MS,
-  IMPERSONATION_TTL_MS,
-  AUDIT_MAX,
-  LEGACY_INVOICE_IDS,
-  readValidSession,
-  ACADEMY_SCOPED,
-  DEFAULT_PLANS,
-  sortPlans,
-  mergeCatalog,
-  missingCatalogItems,
-  emptyRealStore,
-  sampleIds,
-} from '../shared';
+import { newId } from '../../utils/ids';
 
 export function createWorkoutActions(c) {
   const {
     store,
     setStore,
     session,
-    setSession,
-    me,
-    meRole,
-    authUid,
-    scopeAcademyId,
     firebaseConnected,
-    setFirebaseConnected,
-    firebaseConnectedRef,
-    toList,
     showToast,
-    logAction,
     syncFailed,
-    commitInChunks,
-    writeSampleData,
-    seedCatalogIfEmpty,
     getStudentWorkoutSheet,
-    DEMO_ONLY_MSG,
-    logout,
-    loginAdmin,
-    loginStudentByCPF,
-    selectActiveStudentForPreview,
-    selectActiveAcademy,
-    masterGuard,
-    createStaffUserReal,
-    updateStaffUserReal,
-    deleteStaffUserReal,
-    createStudentAccessReal,
-    createStudentAccess,
-    resetStudentPin,
-    changeMyPin,
-    createStaffUser,
-    deleteStaffUser,
-    updateStaffUser,
-    impersonateStaffUser,
-    endImpersonation,
-    myTermsVersion,
-    needsTermsAcceptance,
-    acceptTerms,
-    setHealthConsent,
-    requestDataDeletion,
-    anonymizeStudent,
-    myStudent,
-    patchMyStudent,
-    setMonthGoal,
     writeRankingEntry,
-    setRankingOptIn,
-    setMyReminder,
-    ENROLLMENT_FIELDS,
-    setEnrollment,
-    endEnrollment,
-    assertPlanRoom,
-    reactivateEnrollment,
-    savePlan,
-    ACADEMY_EDITABLE,
-    updateAcademySettings,
-    markReminderSent,
-    confirmStudentPayment,
-    registerCounterSale,
-    academyInFocus,
-    putLocal,
-    dropLocal,
-    saveAcademyDoc,
-    deleteAcademyDoc,
-    staffOnly,
-    checkInStudent,
-    saveClass,
-    deleteClass,
-    bookClass,
-    cancelBooking,
-    PRODUCT_CATEGORIES,
-    saveProduct,
-    deleteProduct,
-    registerSale,
-    saveCoupon,
-    deleteCoupon,
-    registerExpense,
-    importStudents,
-    createStudent,
   } = c;
 
   // aceita (studentId, dados) ou um objeto só { student_id, title, goal, divisions }
@@ -258,7 +140,7 @@ export function createWorkoutActions(c) {
       .filter((a) => a.student_id === studentId)
       .sort((a, b) => String(b.assessed_at).localeCompare(String(a.assessed_at)))[0];
     const workoutLog = {
-      id: `wlog_${Date.now()}`,
+      id: newId('wlog'),
       academy_id: student.academy_id,
       student_id: studentId,
       student_name: student.name,
@@ -362,7 +244,7 @@ export function createWorkoutActions(c) {
     const academyId = student?.academy_id || session.academyId || 'acad_olympus';
     const opt = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
     const newAssessment = {
-      id: `ass_${Date.now()}`,
+      id: newId('ass'),
       academy_id: academyId,
       student_id: studentId,
       weight_kg: Number(payload.weight_kg),

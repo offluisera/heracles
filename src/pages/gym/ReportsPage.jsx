@@ -1,12 +1,13 @@
 // src/pages/gym/ReportsPage.jsx
 // Relatório do mês: receita, despesas, quem entrou, quem pagou atrasado, quem está em atraso e quem saiu.
 // "Baixar PDF" usa a impressão do navegador (Salvar como PDF), sem biblioteca extra.
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { FileDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
 import { useGymMetrics } from '../../hooks/useGymMetrics';
 import { formatBRL, formatDateBR, getTodayISO } from '../../utils/formatters';
 import { exitReasonLabel } from '../../utils/enrollment';
+import { addMoney } from '../../utils/money';
 
 const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const CATEGORY_LABEL = { fixed: 'Custo fixo', maintenance: 'Manutenção de aparelhos', personnel: 'Equipe e instrutores', other: 'Outros' };
@@ -50,8 +51,8 @@ export default function ReportsPage() {
     const pays = (store?.payments || []).filter((p) => p.academy_id === aid && (p.month_key === monthKey || inMonth(p.paid_at, monthKey)));
     const exps = (store?.expenses || []).filter((e) => e.academy_id === aid && (e.month_key === monthKey || inMonth(e.paid_at, monthKey)));
 
-    const revenue = pays.reduce((a, p) => a + Number(p.amount || 0), 0);
-    const expenses = exps.reduce((a, e) => a + Number(e.amount || 0), 0);
+    const revenue = pays.reduce(addMoney('amount'), 0);
+    const expenses = exps.reduce(addMoney('amount'), 0);
     const tuition = pays.filter((p) => p.student_id);
 
     const late = tuition
@@ -79,14 +80,14 @@ export default function ReportsPage() {
       expenses,
       profit: revenue - expenses,
       tuitionCount: tuition.length,
-      ticket: tuition.length ? tuition.reduce((a, p) => a + Number(p.amount || 0), 0) / tuition.length : 0,
+      ticket: tuition.length ? tuition.reduce(addMoney('amount'), 0) / tuition.length : 0,
       byMethod: groupSum(pays, (p) => METHOD_LABEL[p.payment_method] || p.payment_method || 'Outros', (p) => Number(p.amount || 0)),
       byCategory: groupSum(exps, (e) => CATEGORY_LABEL[e.category] || e.category || 'Outros', (e) => Number(e.amount || 0)),
       late,
       joined,
       left,
       leftByReason,
-      lostRevenue: left.reduce((a, s) => a + Number(s.plan_price || 0), 0),
+      lostRevenue: left.reduce(addMoney('plan_price'), 0),
       sales: pays.filter((p) => p.kind === 'sale'),
       topProducts: groupSum(pays.filter((p) => p.kind === 'sale').flatMap((p) => p.items || []), (i) => i.name, (i) => Number(i.price) * Number(i.qty)).slice(0, 6),
       overdueNow,
@@ -175,7 +176,7 @@ export default function ReportsPage() {
         <Section title="Balcão" count={r.sales.length}>
           {r.sales.length ? (
             <>
-              <p className="text-xs text-[var(--g-mut)]">Vendas no mês: <strong className="text-white num-tabular">{formatBRL(r.sales.reduce((a, p) => a + Number(p.amount || 0), 0))}</strong></p>
+              <p className="text-xs text-[var(--g-mut)]">Vendas no mês: <strong className="text-white num-tabular">{formatBRL(r.sales.reduce(addMoney('amount'), 0))}</strong></p>
               <ul className="divide-y divide-white/[0.06]">
                 {r.topProducts.map(([k, v]) => <Row key={k} left={k} right={formatBRL(v)} />)}
               </ul>

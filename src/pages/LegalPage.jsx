@@ -1,5 +1,4 @@
 // Termos de uso e Política de privacidade (LGPD). Texto-base: revise com um advogado antes de vender.
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useHeracles } from '../context/HeraclesContext';

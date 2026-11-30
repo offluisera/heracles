@@ -1,5 +1,5 @@
 // App do aluno: conquistas (nível, meta do mês, medalhas) e ranking de frequência do mês
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Trophy, Flame, Target, Crown, EyeOff, Users } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
 import { CATEGORIES, TIERS } from '../../lib/achievements';

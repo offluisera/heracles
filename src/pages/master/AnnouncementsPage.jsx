@@ -1,5 +1,5 @@
 // Master: comunicados que aparecem no painel das academias (novidades, manutenção, avisos)
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Megaphone, Pencil, Trash2, Plus, X } from 'lucide-react';
 import { ANN_LEVELS, annLevel } from '../../lib/announcements';
 import { formatDateBR } from '../../utils/formatters';

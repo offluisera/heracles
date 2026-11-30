@@ -1,5 +1,5 @@
 // Master: chave PIX que recebe a licença das academias (vira PIX copia e cola com o valor de cada uma)
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { QrCode, Save } from 'lucide-react';
 import { normalizePixKey, PIX_KEY_LABEL } from '../../../utils/pix';
 

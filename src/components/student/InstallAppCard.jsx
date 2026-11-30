@@ -1,5 +1,5 @@
 // Convite para instalar o app na tela do celular (Android: botão; iPhone: passo a passo)
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Smartphone, Share, X } from 'lucide-react';
 import { canPromptInstall, isIOS, isStandalone, promptInstall, subscribeInstall } from '../../lib/pwa';
 

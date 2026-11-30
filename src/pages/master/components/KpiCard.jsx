@@ -1,4 +1,3 @@
-import React from 'react';
 import { KineticNumber } from '../../../components/ui/KineticComponents';
 import { formatBRL } from '../../../utils/formatters';
 

@@ -6,7 +6,6 @@ import {
   getFirestore,
 } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
-import { getStorage } from 'firebase/storage';
 import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 
 const firebaseConfig = {
@@ -25,7 +24,6 @@ export const isFirebaseConfigured = Boolean(
 let app = null;
 let db = null;
 let auth = null;
-let storage = null;
 
 if (isFirebaseConfigured) {
   try {
@@ -51,11 +49,10 @@ if (isFirebaseConfigured) {
       db = getFirestore(app);
     }
     auth = getAuth(app);
-    storage = getStorage(app);
   } catch (err) {
     console.warn('Falha ao inicializar Firebase SDK, operando em modo Local Persistence:', err);
   }
 }
 
-export { app, db, auth, storage, firebaseConfig };
+export { app, db, auth, firebaseConfig };
 
