@@ -1,7 +1,7 @@
 // src/components/gym/StudentDrawer.jsx
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import {
   X,
   MessageCircle,

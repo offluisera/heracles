@@ -13,7 +13,7 @@ import {
   Menu,
   X,
 } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { KineticSlotLabel } from '../ui/KineticComponents';
 import { homeForRole } from '../../utils/access';
 

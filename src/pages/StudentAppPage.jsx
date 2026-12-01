@@ -2,7 +2,7 @@ import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Navigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { Play, CalendarDays, Lock, MessageCircle, QrCode, Users, Trophy } from 'lucide-react';
-import { useHeracles } from '../context/HeraclesContext';
+import { useHeracles } from '../context/heraclesStore';
 import { buildWhatsAppUrl } from '../utils/formatters';
 import { evaluateStudentSemaphore } from '../utils/semaphore';
 import { homeForRole } from '../utils/access';

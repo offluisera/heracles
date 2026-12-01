@@ -1,7 +1,7 @@
 // Página pública de status: situação atual e últimos avisos
 import { Link } from 'react-router-dom';
 import { CheckCircle2, AlertTriangle, ArrowLeft } from 'lucide-react';
-import { useHeracles } from '../context/HeraclesContext';
+import { useHeracles } from '../context/heraclesStore';
 import { statusLevel, DEFAULT_STATUS_MESSAGE } from '../lib/systemStatus';
 
 const when = (iso) =>

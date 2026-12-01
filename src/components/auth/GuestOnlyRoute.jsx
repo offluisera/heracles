@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { resolvePostLoginPath } from '../../utils/access';
 
 // Envolve /login. Quem já tem sessão (ou acabou de logar) é enviado ao destino correto.

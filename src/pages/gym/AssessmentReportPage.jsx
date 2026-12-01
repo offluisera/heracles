@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, FileDown, Plus } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { useGymMetrics } from '../../hooks/useGymMetrics';
 import MetricLineChart from '../../components/charts/MetricLineChart';
 import AssessmentModal from '../../components/gym/modals/AssessmentModal';

@@ -13,7 +13,7 @@ import {
   AlertCircle,
   ArrowLeft,
 } from 'lucide-react';
-import { useHeracles } from '../context/HeraclesContext';
+import { useHeracles } from '../context/heraclesStore';
 import { formatCPF } from '../utils/formatters';
 import { REAL_AUTH, requestPasswordReset } from '../lib/realAuth';
 import { KineticText, KineticSlotLabel } from '../components/ui/KineticComponents';

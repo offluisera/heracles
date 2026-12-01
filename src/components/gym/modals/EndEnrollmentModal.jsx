@@ -1,7 +1,7 @@
 // Encerrar matrícula: pede o motivo e confirma. O aluno sai das listas e cobranças e perde o login do app.
 import { useEffect, useState } from 'react';
 import { UserX, X } from 'lucide-react';
-import { useHeracles } from '../../../context/HeraclesContext';
+import { useHeracles } from '../../../context/heraclesStore';
 import { EXIT_REASONS } from '../../../utils/enrollment';
 
 export default function EndEnrollmentModal({ student, isOpen, onClose, onDone }) {

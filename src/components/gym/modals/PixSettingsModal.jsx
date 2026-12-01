@@ -1,7 +1,7 @@
 // Chave PIX da academia: usada no PIX copia e cola das mensalidades e nos avisos de vencimento
 import { useEffect, useState } from 'react';
 import { X, QrCode } from 'lucide-react';
-import { useHeracles } from '../../../context/HeraclesContext';
+import { useHeracles } from '../../../context/heraclesStore';
 import { buildPixPayload, normalizePixKey, PIX_KEY_LABEL } from '../../../utils/pix';
 
 export default function PixSettingsModal({ isOpen, onClose, academy }) {

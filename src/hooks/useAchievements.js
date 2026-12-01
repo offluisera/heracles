@@ -1,6 +1,6 @@
 // Conquistas do aluno logado (ou do aluno em prévia) + medalhas novas ainda não vistas
 import { useMemo } from 'react';
-import { useHeracles } from '../context/HeraclesContext';
+import { useHeracles } from '../context/heraclesStore';
 import { buildStats, evaluateBadges, summarize } from '../lib/achievements';
 import { rankingFor } from '../lib/ranking';
 

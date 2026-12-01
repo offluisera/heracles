@@ -3,7 +3,7 @@
 //  - "Operando": o master abriu o painel de uma academia (sempre com "Voltar ao master")
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 
 const barCls =
   'sticky top-0 z-[70] bg-[#F59E0B] text-[#101010] px-4 py-2 text-xs font-semibold flex flex-wrap items-center justify-between gap-3';

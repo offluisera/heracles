@@ -1,7 +1,7 @@
 // Recepção: lê o QR do app do aluno (câmera ou leitor USB) ou busca pelo nome/CPF e mostra na hora se está em dia
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, CameraOff, Search, ScanLine, CheckCircle2, AlertTriangle, XCircle, LogIn, CalendarCheck } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { useGymMetrics } from '../../hooks/useGymMetrics';
 import { parseCheckinPayload } from '../../utils/growth';
 import { formatBRL, formatDateBR, getTodayISO } from '../../utils/formatters';

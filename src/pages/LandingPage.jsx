@@ -11,7 +11,7 @@ import {
   Unlock,
   Flame,
 } from 'lucide-react';
-import { useHeracles } from '../context/HeraclesContext';
+import { useHeracles } from '../context/heraclesStore';
 import { formatBRL } from '../utils/formatters';
 import { resolveSiteCopy, glueLastWords } from '../lib/siteCopy';
 import { SkeletonBlock } from '../components/ui/Skeleton';

@@ -18,7 +18,7 @@ import {
   QrCode,
   Users,
 } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { dayLabel } from '../../utils/classSchedule';
 import InstallAppCard from './InstallAppCard';
 import { DEFAULT_REMINDER_DAYS } from '../../lib/pwa';

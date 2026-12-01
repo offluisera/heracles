@@ -19,7 +19,7 @@ import {
   formatPhoneBR,
 } from '../../utils/formatters';
 import { getAge, getInitials } from '../../utils/workoutInsights';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import ChangePinCard from './ChangePinCard';
 import TrainingReminderCard from './TrainingReminderCard';
 import InstallAppCard from './InstallAppCard';

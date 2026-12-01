@@ -3,7 +3,7 @@
 // (Envio 100% automático exige a API oficial do WhatsApp e um servidor; aqui é 1 clique por aluno.)
 import { useMemo, useState } from 'react';
 import { BellRing, MessageCircle, Check, QrCode, Copy } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { buildWhatsAppUrl, formatBRL, formatDateBR } from '../../utils/formatters';
 import { studentPixCode } from '../../utils/pix';
 import PixSettingsModal from './modals/PixSettingsModal';

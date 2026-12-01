@@ -1,7 +1,7 @@
 // Importar alunos por planilha: colar do Excel/Google Planilhas ou enviar CSV → prévia → importar → (opcional) criar acessos
 import { useMemo, useRef, useState } from 'react';
 import { X, Upload, FileSpreadsheet, Download, CheckCircle2, AlertTriangle, XCircle } from 'lucide-react';
-import { useHeracles } from '../../../context/HeraclesContext';
+import { useHeracles } from '../../../context/heraclesStore';
 import { parseTable, validateRows, missingRequiredColumns, TEMPLATE_CSV } from '../../../utils/studentImport';
 import { formatBRL, formatCPF, formatDateBR, formatPhoneBR } from '../../../utils/formatters';
 

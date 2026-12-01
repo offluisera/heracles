@@ -13,7 +13,7 @@ import { formatDateBR } from '../../utils/formatters';
 import { exitReasonLabel } from '../../utils/enrollment';
 import { DELETE_CONFIRM_TEXT } from '../../components/gym/DataRequestsCard';
 import ImportStudentsModal from '../../components/gym/modals/ImportStudentsModal';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { useGymMetrics } from '../../hooks/useGymMetrics';
 import { useGymMotion } from '../../hooks/useGymMotion';
 import StudentFolderCard from '../../components/gym/StudentFolderCard';

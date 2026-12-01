@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, MessageCircle, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { buildWhatsAppUrl } from '../utils/formatters';
-import { useHeracles } from '../context/HeraclesContext';
+import { useHeracles } from '../context/heraclesStore';
 
 export default function LeadModal({
   isOpen,

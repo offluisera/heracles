@@ -3,7 +3,7 @@
 // "Baixar PDF" usa a impressão do navegador (Salvar como PDF), sem biblioteca extra.
 import { useMemo, useState } from 'react';
 import { FileDown, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { useGymMetrics } from '../../hooks/useGymMetrics';
 import { formatBRL, formatDateBR, getTodayISO } from '../../utils/formatters';
 import { exitReasonLabel } from '../../utils/enrollment';

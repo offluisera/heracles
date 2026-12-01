@@ -1,7 +1,7 @@
 // O aluno troca o próprio PIN (6 números), confirmando o PIN atual
 import { useState } from 'react';
 import { KeyRound } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 
 const onlyDigits = (v) => String(v).replace(/\D/g, '').slice(0, 6);
 

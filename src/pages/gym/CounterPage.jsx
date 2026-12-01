@@ -1,7 +1,7 @@
 // Balcão: água, suplemento, diária… vende em 2 cliques e entra direto no caixa (Caixa & DRE e Relatórios)
 import { useMemo, useState } from 'react';
 import { Plus, Minus, Trash2, Pencil, ShoppingCart, X, Package } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { useGymMetrics } from '../../hooks/useGymMetrics';
 import { formatBRL, getTodayISO } from '../../utils/formatters';
 import { addMoney, lineTotal } from '../../utils/money';
