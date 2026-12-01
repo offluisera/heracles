@@ -1,8 +1,7 @@
 // src/pages/gym/PaymentsPage.jsx
-import React, { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import {
   CreditCard,
-  Plus,
   Search,
   MessageCircle,
   Check,
@@ -28,7 +27,7 @@ import {
 } from '../../utils/formatters';
 
 export default function PaymentsPage() {
-  const { store, confirmStudentPayment, registerCounterSale } = useHeracles();
+  const { confirmStudentPayment, registerCounterSale } = useHeracles();
   const metrics = useGymMetrics();
 
   const [search, setSearch] = useState('');

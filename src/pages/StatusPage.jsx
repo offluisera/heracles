@@ -1,5 +1,4 @@
 // Página pública de status: situação atual e últimos avisos
-import React from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { useHeracles } from '../context/HeraclesContext';

@@ -1,5 +1,5 @@
 // Aulas coletivas: grade semanal (cadastro) + próximas aulas com quem reservou
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Plus, Pencil, Trash2, Users, X } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
 import { useGymMetrics } from '../../hooks/useGymMetrics';

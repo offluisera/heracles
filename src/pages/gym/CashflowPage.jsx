@@ -1,10 +1,8 @@
 // src/pages/gym/CashflowPage.jsx
-import React, { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import {
-  Wallet,
   TrendingUp,
   TrendingDown,
-  Plus,
   ShoppingBag,
   DollarSign,
   Receipt,

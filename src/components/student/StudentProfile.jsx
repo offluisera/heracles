@@ -1,6 +1,5 @@
 // src/components/student/StudentProfile.jsx
 // Aba "Perfil": dados pessoais, financeiro (faturas), academia e evolução de medidas
-import React from 'react';
 import {
   Cake,
   Scale,

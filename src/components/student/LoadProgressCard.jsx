@@ -1,5 +1,5 @@
 // Evolução de carga por exercício: usa a carga gravada em cada treino concluído (log.loads)
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { TrendingUp, ChevronDown } from 'lucide-react';
 import { MONTHS_SHORT } from '../../utils/workoutInsights';
 

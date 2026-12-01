@@ -1,6 +1,5 @@
 // Recepção: lê o QR do app do aluno (câmera ou leitor USB) ou busca pelo nome/CPF e mostra na hora se está em dia
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import jsQR from 'jsqr';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, CameraOff, Search, ScanLine, CheckCircle2, AlertTriangle, XCircle, LogIn, CalendarCheck } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
 import { useGymMetrics } from '../../hooks/useGymMetrics';
@@ -37,12 +36,14 @@ function useQrScanner(onCode) {
       return;
     }
     try {
+      const detector = 'BarcodeDetector' in window ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+      // leitor em JS (pesado) só baixa quando o navegador não tem o leitor nativo
+      const jsQR = detector ? null : (await import('jsqr')).default;
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
       const video = videoRef.current;
       video.srcObject = stream;
       await video.play();
       setOn(true);
-      const detector = 'BarcodeDetector' in window ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
       let raf = 0;
       let last = 0;
       let paused = 0;

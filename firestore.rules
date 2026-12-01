@@ -69,10 +69,12 @@ service cloud.firestore {
         || (resource.data.role == 'student' && isStaff(resource.data.academy_id))
         || (resource.data.role == 'instructor' && isDirector(resource.data.academy_id));
       // master cria qualquer perfil; a equipe da academia só cria acesso de aluno da própria academia
+      // academy_ids (outras unidades) só o master define: senão a equipe poderia abrir outra academia para um aluno
       allow create: if isMaster()
         || (request.auth.uid != uid
             && request.resource.data.role == 'student'
-            && isStaff(request.resource.data.academy_id));
+            && isStaff(request.resource.data.academy_id)
+            && !request.resource.data.keys().hasAny(['academy_ids']));
       allow update: if isMaster()
         // a própria pessoa só registra o último acesso e o aceite dos termos (LGPD)
         || (signedIn() && request.auth.uid == uid
@@ -80,7 +82,8 @@ service cloud.firestore {
         || (resource.data.role == 'student'
             && isStaff(resource.data.academy_id)
             && request.resource.data.role == 'student'
-            && request.resource.data.academy_id == resource.data.academy_id);
+            && request.resource.data.academy_id == resource.data.academy_id
+            && !request.resource.data.keys().hasAny(['academy_ids']));
       allow delete: if isMaster();
     }
 
@@ -211,9 +214,12 @@ service cloud.firestore {
       // pagamentos, despesas e demais subcoleções da operação (planos à parte)
       match /{sub}/{docId} {
         // professor não vê o financeiro (mensalidades e despesas)
+        // 'students' e 'plans' têm regra própria acima: sem esta exclusão, o curinga liberaria
+        // ao professor todos os alunos (as regras do Firestore somam permissões)
         allow read: if isMaster() || isDirector(academyId)
-          || (isStaff(academyId) && !(sub in ['payments', 'expenses']));
-        allow write: if isMaster() || (isStaff(academyId) && sub != 'plans');
+          || (isStaff(academyId) && !(sub in ['payments', 'expenses', 'students']));
+        allow write: if isMaster() || isDirector(academyId)
+          || (isStaff(academyId) && !(sub in ['plans', 'students']));
       }
     }
   }

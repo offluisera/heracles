@@ -1,4 +1,3 @@
-import React from 'react';
 
 /**
  * Sistema de Skeletons Espelhados (Zero Layout Shift / CLS = 0)

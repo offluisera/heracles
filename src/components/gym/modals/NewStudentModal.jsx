@@ -1,6 +1,6 @@
 // src/components/gym/modals/NewStudentModal.jsx
-import React, { useState, useEffect, useRef } from 'react';
-import { X, UserPlus, CreditCard, CheckCircle2 } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { X, UserPlus } from 'lucide-react';
 import { cleanCPF, formatBRL } from '../../../utils/formatters';
 import { useHeracles } from '../../../context/HeraclesContext';
 import { checkCoupon, findByReferralCode } from '../../../utils/growth';
@@ -20,7 +20,7 @@ export default function NewStudentModal({
     name: '',
     cpf: '',
     phone: '',
-    birth_date: '1998-05-15',
+    birth_date: '',
     plan_id: defaultPlan.id,
     medical_notes: '',
     first_payment_received: true,

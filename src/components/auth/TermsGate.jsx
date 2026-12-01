@@ -1,5 +1,5 @@
 // Aceite dos Termos e da Política de privacidade no primeiro acesso (e quando a versão muda)
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ShieldCheck } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';

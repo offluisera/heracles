@@ -1,6 +1,6 @@
 // src/components/student/StudentWorkout.jsx
 // Aba "Treino": ficha prescrita pela recepção/personal (somente leitura, com cadeado)
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Lock, Dumbbell, Play, RefreshCw, Timer, Info, PlayCircle } from 'lucide-react';
 import StudentModal from './StudentModal';
 import ExerciseAnimation from '../motion/ExerciseAnimation';

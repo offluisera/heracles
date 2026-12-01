@@ -1,5 +1,4 @@
 // src/components/gym/Sparkline.jsx
-import React from 'react';
 
 export default function Sparkline({
   data = [10, 20, 15, 30, 25, 40],

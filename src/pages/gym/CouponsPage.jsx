@@ -1,5 +1,5 @@
 // Cupons de matrícula e programa de indicação (aluno indica amigo e ganha desconto)
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus, Pencil, Trash2, Ticket, Gift, X } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
 import { useGymMetrics } from '../../hooks/useGymMetrics';

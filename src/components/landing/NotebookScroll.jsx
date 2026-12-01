@@ -6,7 +6,7 @@
 // - Frames (vídeo sem chroma key): public/notebook-frames/f_000.webp ... f_150.webp
 // - Desktop/tablet (>= 768px, sem prefers-reduced-motion): cena fixa guiada por scroll (<Scene />)
 // - Celular ou reduced-motion: versão empilhada, sem pin (<Stacked />)
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { loadFramesWhenNear } from './lazyFrames';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';

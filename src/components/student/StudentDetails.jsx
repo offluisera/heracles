@@ -1,6 +1,6 @@
 // src/components/student/StudentDetails.jsx
 // Aba "Detalhes": treinos completos do mês escolhido (data, hora, tempo, kcal, exercícios, região)
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { ChevronDown, Clock, Flame, Dumbbell, CalendarDays } from 'lucide-react';
 import {
   WEEKDAYS_PT,

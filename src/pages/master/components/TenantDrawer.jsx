@@ -1,21 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useHeracles } from '../../../context/HeraclesContext';
 import {
   X,
-  Building2,
-  Calendar,
-  CreditCard,
-  User,
-  Phone,
   MessageCircle,
-  ExternalLink,
-  Shield,
   AlertTriangle,
   RotateCcw,
-  Trash2,
   Edit3,
   LogIn,
-  CheckCircle2,
 } from 'lucide-react';
 import StatusBadge from './StatusBadge';
 import PlanBadge from './PlanBadge';

@@ -1,9 +1,10 @@
 // Balcão: água, suplemento, diária… vende em 2 cliques e entra direto no caixa (Caixa & DRE e Relatórios)
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, Minus, Trash2, Pencil, ShoppingCart, X, Package } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
 import { useGymMetrics } from '../../hooks/useGymMetrics';
 import { formatBRL, getTodayISO } from '../../utils/formatters';
+import { addMoney, lineTotal } from '../../utils/money';
 
 export const PRODUCT_CATEGORY_LABEL = { drink: 'Bebidas', food: 'Lanches', supplement: 'Suplementos', day_pass: 'Diárias e avulsos', other: 'Outros' };
 const METHODS = [
@@ -83,7 +84,7 @@ export default function CounterPage() {
   const lines = Object.entries(cart)
     .filter(([id, q]) => q > 0 && byId[id])
     .map(([id, q]) => ({ product_id: id, name: byId[id].name, price: Number(byId[id].price), qty: q }));
-  const total = lines.reduce((a, l) => a + l.price * l.qty, 0);
+  const total = lineTotal(lines);
 
   const add = (p, d) => {
     setCart((c) => {
@@ -122,7 +123,7 @@ export default function CounterPage() {
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Balcão</h1>
           <p className="text-xs sm:text-sm text-[var(--g-mut)] mt-0.5">
-            Hoje: {salesToday.length} {salesToday.length === 1 ? 'venda' : 'vendas'} · <strong className="text-white">{formatBRL(salesToday.reduce((a, p) => a + Number(p.amount || 0), 0))}</strong>. Entra no Caixa e nos Relatórios.
+            Hoje: {salesToday.length} {salesToday.length === 1 ? 'venda' : 'vendas'} · <strong className="text-white">{formatBRL(salesToday.reduce(addMoney('amount'), 0))}</strong>. Entra no Caixa e nos Relatórios.
           </p>
         </div>
         <button type="button" onClick={() => setEditing({})} className="self-start px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white text-xs font-extrabold uppercase tracking-wider inline-flex items-center gap-1.5">

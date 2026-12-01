@@ -1,5 +1,4 @@
 // Medalha: anel na cor do nível (bronze → lenda), ícone no centro; bloqueada fica cinza com progresso
-import React from 'react';
 import {
   Flame, CalendarCheck, Dumbbell, CalendarDays, Target, Trophy, Crown, TrendingUp, ArrowUpRight, Rocket, Weight, ListChecks,
   Sunrise, Moon, Sun, PartyPopper, Sparkles, Zap, Repeat, Footprints, Shield, Mountain, BicepsFlexed, Triangle, Hexagon, Layers,

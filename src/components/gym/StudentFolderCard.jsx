@@ -1,6 +1,5 @@
 // src/components/gym/StudentFolderCard.jsx
-import React from 'react';
-import { MessageCircle, Check, Dumbbell, AlertCircle, Clock } from 'lucide-react';
+import { MessageCircle, Check, Clock } from 'lucide-react';
 import StatusPill from './StatusPill';
 import {
   formatBRL,
@@ -19,7 +18,6 @@ export default function StudentFolderCard({
   const isOverdue = sem.paymentStatus === 'overdue';
   const isExpiring = sem.paymentStatus === 'expiring';
   const isOk = sem.paymentStatus === 'ok';
-  const isMissing = sem.isMissing10d;
   const isBlocked = sem.isWorkoutBlocked;
 
   // Cálculo da barra de progresso do ciclo (30 dias padrão)

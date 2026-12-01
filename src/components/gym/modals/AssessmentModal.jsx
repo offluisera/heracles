@@ -1,6 +1,6 @@
 // src/components/gym/modals/AssessmentModal.jsx
 // Nova avaliação física: começa com os valores da última avaliação do aluno (só ajustar o que mudou)
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, Activity } from 'lucide-react';
 import { useHeracles } from '../../../context/HeraclesContext';
 import { getTodayISO } from '../../../utils/formatters';

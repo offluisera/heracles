@@ -1,5 +1,5 @@
 // Aviso com "Desfazer" (some sozinho em 7s). Usado depois de renovar uma licença.
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { RotateCcw, X } from 'lucide-react';
 
 export default function UndoBar({ message, onUndo, onClose, ms = 7000 }) {

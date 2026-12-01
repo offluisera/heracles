@@ -1,6 +1,5 @@
 // src/components/student/StudentHome.jsx
 // Aba "Início": pizza de treinos do mês, estatísticas, próximo treino, peso e dicas
-import React from 'react';
 import {
   Flame,
   Trophy,

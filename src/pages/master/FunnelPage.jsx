@@ -1,5 +1,5 @@
 // Funil de vendas: pedidos de demonstração → em teste → testou e não pagou → cliente pagante
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { MessageCircle, LogIn, Trash2, Filter } from 'lucide-react';
 import StatusBadge from './components/StatusBadge';
 import { buildWhatsAppUrl, diffDaysFromToday, formatBRL, formatDateBR, formatPhoneBR } from '../../utils/formatters';

@@ -5,14 +5,21 @@ import App from './App.jsx';
 import './index.css';
 import './styles/gym-theme.css';
 import { registerServiceWorker } from './lib/pwa';
+import { preloadDemoSeed } from './lib/demoSeed';
 
 registerServiceWorker();
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </React.StrictMode>
-);
+const render = () =>
+  ReactDOM.createRoot(document.getElementById('root')).render(
+    <React.StrictMode>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </React.StrictMode>
+  );
 
+// modo demo: baixa os dados de exemplo antes da primeira tela
+preloadDemoSeed().then(render, (err) => {
+  console.error('Falha ao carregar os dados de demonstração:', err);
+  render();
+});

@@ -1,5 +1,5 @@
 // Primeiros passos da academia: some sozinho quando tudo estiver feito (ou se o diretor dispensar)
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ChevronRight, Rocket, X } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';

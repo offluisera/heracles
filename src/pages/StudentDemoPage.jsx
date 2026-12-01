@@ -7,7 +7,7 @@
 // (cargas) · 2 Cronômetro de descanso · 3 Mensalidade vencida (PIX + semáforo) · 4 PIX confirmado,
 // ficha liberada (usado no hero, junto com o 3).
 // ?aluno=stu_2 escolhe o aluno do seed (padrão stu_1).
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { buildInitialSeedData } from '../lib/seedData';
 import { evaluateStudentSemaphore } from '../utils/semaphore';

@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Navigate } from 'react-router-dom';
 import gsap from 'gsap';
-import { Play, CalendarDays, Dumbbell, Lock, MessageCircle, QrCode, Users, Trophy } from 'lucide-react';
+import { Play, CalendarDays, Lock, MessageCircle, QrCode, Users, Trophy } from 'lucide-react';
 import { useHeracles } from '../context/HeraclesContext';
 import { buildWhatsAppUrl } from '../utils/formatters';
 import { evaluateStudentSemaphore } from '../utils/semaphore';
@@ -102,6 +102,8 @@ export default function StudentAppPage() {
       );
     });
     return () => mm.revert();
+    // anima só quando chega um aviso novo (id muda)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [toast?.id]);
 
   // Transição ao trocar de aba / iniciar treino
@@ -446,7 +448,7 @@ export default function StudentAppPage() {
               type="button"
               onClick={() => {
                 setPlusOpen(false);
-                navigate(classes);
+                navigate('classes');
               }}
               className="rounded-2xl bg-[var(--g-card)] border border-white/[0.06] hover:border-[#CCFF00]/50 p-4 flex flex-col items-start gap-2 text-left transition-colors"
             >

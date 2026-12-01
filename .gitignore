@@ -30,3 +30,6 @@ Thumbs.db
 .vscode/
 .idea/
 .claude/settings.local.json
+
+# skills do Claude instaladas localmente (reinstala pelo skills-lock.json)
+.claude/skills/

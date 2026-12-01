@@ -1,17 +1,12 @@
 // src/pages/gym/WorkoutsPage.jsx
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  Dumbbell,
   Plus,
   Copy,
   Check,
   X,
-  User,
   Search,
-  Sparkles,
-  Flame,
-  Clock,
   Layers,
 } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
@@ -21,6 +16,7 @@ import { useGymMetrics } from '../../hooks/useGymMetrics';
 import { useGymMotion } from '../../hooks/useGymMotion';
 import { CYCLE_OPTIONS, cycleStatus, feelingSummary } from '../../utils/workoutCycle';
 import { formatDateBR } from '../../utils/formatters';
+import { newId } from '../../utils/ids';
 
 export default function WorkoutsPage() {
   const {
@@ -102,7 +98,7 @@ export default function WorkoutsPage() {
 
   const addExercise = () => {
     const newEx = {
-      id: `ex_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
+      id: newId('ex'),
       exercise_name: 'Supino Reto com Barra',
       sets: 4,
       reps: '8 a 12',
@@ -296,7 +292,7 @@ export default function WorkoutsPage() {
                     {currentStudent.name}
                   </h2>
                   <p className="text-xs text-[var(--g-mut)] mt-0.5">
-                    Anamnese: {currentStudent.medical_notes || 'Sem restrições relatadas.'}
+                    Anamnese: {currentStudent.medical_notes || 'não preenchida.'}
                   </p>
                 </div>
 

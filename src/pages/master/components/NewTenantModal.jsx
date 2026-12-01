@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, Building2, Plus, Shield } from 'lucide-react';
+import { useState } from 'react';
+import { X, Building2, Shield } from 'lucide-react';
 
 export default function NewTenantModal({ isOpen, onClose, onSubmit }) {
   const [form, setForm] = useState({

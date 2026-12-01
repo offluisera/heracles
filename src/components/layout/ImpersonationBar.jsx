@@ -1,7 +1,7 @@
 // Faixas fixas do master, em qualquer tela (inclusive /gym e /app, que não têm header):
 //  - "Entrar como": o master está vendo o sistema como outra pessoa (com tempo restante)
 //  - "Operando": o master abriu o painel de uma academia (sempre com "Voltar ao master")
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useHeracles } from '../../context/HeraclesContext';
 

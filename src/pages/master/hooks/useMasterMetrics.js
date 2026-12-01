@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { diffDaysFromToday } from '../../../utils/formatters';
+import { addMoney } from '../../../utils/money';
 
 export function useMasterMetrics(store) {
   return useMemo(() => {
@@ -63,13 +64,13 @@ export function useMasterMetrics(store) {
     const mrrByPlan = {
       spartan: billingAcademies
         .filter((a) => a.saas_plan === 'spartan')
-        .reduce((sum, a) => sum + Number(a.monthly_fee || 0), 0),
+        .reduce(addMoney('monthly_fee'), 0),
       titan: billingAcademies
         .filter((a) => a.saas_plan === 'titan')
-        .reduce((sum, a) => sum + Number(a.monthly_fee || 0), 0),
+        .reduce(addMoney('monthly_fee'), 0),
       olympus: billingAcademies
         .filter((a) => a.saas_plan === 'olympus')
-        .reduce((sum, a) => sum + Number(a.monthly_fee || 0), 0),
+        .reduce(addMoney('monthly_fee'), 0),
     };
 
     // Lista de "Atenção agora" ordenada por urgência:

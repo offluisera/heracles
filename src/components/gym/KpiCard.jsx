@@ -1,5 +1,4 @@
 // src/components/gym/KpiCard.jsx
-import React from 'react';
 import Sparkline from './Sparkline';
 
 export default function KpiCard({

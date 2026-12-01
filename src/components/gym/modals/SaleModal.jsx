@@ -1,5 +1,5 @@
 // src/components/gym/modals/SaleModal.jsx
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { X, ShoppingBag } from 'lucide-react';
 
 export default function SaleModal({
@@ -11,6 +11,7 @@ export default function SaleModal({
   const [amount, setAmount] = useState('15.00');
   const [method, setMethod] = useState('pix');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -28,6 +29,7 @@ export default function SaleModal({
     if (!description.trim() || Number(amount) <= 0) return;
 
     setIsSubmitting(true);
+    setError('');
     try {
       await onRegisterSale({
         description: description.trim(),
@@ -36,8 +38,8 @@ export default function SaleModal({
       });
       setDescription('');
       onClose();
-    } catch {
-      // ignore
+    } catch (err) {
+      setError(err?.message || 'Não foi possível salvar. Tente de novo.');
     } finally {
       setIsSubmitting(false);
     }
@@ -104,6 +106,11 @@ export default function SaleModal({
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          {error && (
+            <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-red-300">
+              {error}
+            </p>
+          )}
           <div>
             <label className="block text-[11px] font-bold uppercase tracking-wider text-[var(--g-mut)] mb-1">
               Descrição do Item *

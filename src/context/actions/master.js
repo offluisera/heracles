@@ -7,57 +7,24 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
-  onSnapshot,
-  runTransaction,
-  writeBatch,
-  increment,
   query,
   where,
-  limit,
-  orderBy,
 } from 'firebase/firestore';
-import { db, isFirebaseConfigured } from '../../lib/firebase';
+import { db } from '../../lib/firebase';
 import { IS_DEMO } from '../../lib/env';
 import {
   REAL_AUTH,
-  watchAuth,
-  signInStaff,
-  signInStudent,
-  signOutAll,
-  createAuthAccount,
-  changeAccountPassword,
-  requestPasswordReset,
-  studentEmail,
-  genPin,
-  changeOwnPin,
-  weakPinReason,
-  deleteOwnAccount,
 } from '../../lib/realAuth';
-import { TERMS_VERSION } from '../../lib/legal';
-import { buildInitialSeedData, CATALOG_VERSION } from '../../lib/seedData';
-import { buildExerciseCatalog, normalizeExerciseName } from '../../lib/exerciseCatalog';
-import { addDaysISO, cleanCPF, diffDaysFromToday, getTodayISO, formatBRL } from '../../utils/formatters';
-import { evaluateStudentSemaphore } from '../../utils/semaphore';
-import { checkCoupon, findByReferralCode, normalizeCouponCode } from '../../utils/growth';
-import { monthKeyNow, shortName } from '../../lib/ranking';
-import { limitError } from '../../lib/license';
-import { regionOfItems, estimateCalories } from '../../utils/workoutInsights';
+import { buildDemoSeed } from '../../lib/demoSeed';
+import { addDaysISO, diffDaysFromToday, getTodayISO } from '../../utils/formatters';
 import {
   STORAGE_KEY,
-  SESSION_KEY,
-  SESSION_TTL_MS,
-  IMPERSONATION_TTL_MS,
-  AUDIT_MAX,
-  LEGACY_INVOICE_IDS,
-  readValidSession,
   ACADEMY_SCOPED,
-  DEFAULT_PLANS,
-  sortPlans,
-  mergeCatalog,
   missingCatalogItems,
-  emptyRealStore,
   sampleIds,
 } from '../shared';
+import { newId } from '../../utils/ids';
+import { fromCents, toCents } from '../../utils/money';
 
 export function createMasterActions(c) {
   const {
@@ -66,87 +33,12 @@ export function createMasterActions(c) {
     session,
     setSession,
     me,
-    meRole,
-    authUid,
-    scopeAcademyId,
     firebaseConnected,
-    setFirebaseConnected,
-    firebaseConnectedRef,
-    toList,
     showToast,
     logAction,
     syncFailed,
     commitInChunks,
     writeSampleData,
-    seedCatalogIfEmpty,
-    getStudentWorkoutSheet,
-    DEMO_ONLY_MSG,
-    logout,
-    loginAdmin,
-    loginStudentByCPF,
-    selectActiveStudentForPreview,
-    selectActiveAcademy,
-    masterGuard,
-    createStaffUserReal,
-    updateStaffUserReal,
-    deleteStaffUserReal,
-    createStudentAccessReal,
-    createStudentAccess,
-    resetStudentPin,
-    changeMyPin,
-    createStaffUser,
-    deleteStaffUser,
-    updateStaffUser,
-    impersonateStaffUser,
-    endImpersonation,
-    myTermsVersion,
-    needsTermsAcceptance,
-    acceptTerms,
-    setHealthConsent,
-    requestDataDeletion,
-    anonymizeStudent,
-    myStudent,
-    patchMyStudent,
-    setMonthGoal,
-    writeRankingEntry,
-    setRankingOptIn,
-    setMyReminder,
-    ENROLLMENT_FIELDS,
-    setEnrollment,
-    endEnrollment,
-    assertPlanRoom,
-    reactivateEnrollment,
-    savePlan,
-    ACADEMY_EDITABLE,
-    updateAcademySettings,
-    markReminderSent,
-    confirmStudentPayment,
-    registerCounterSale,
-    academyInFocus,
-    putLocal,
-    dropLocal,
-    saveAcademyDoc,
-    deleteAcademyDoc,
-    staffOnly,
-    checkInStudent,
-    saveClass,
-    deleteClass,
-    bookClass,
-    cancelBooking,
-    PRODUCT_CATEGORIES,
-    saveProduct,
-    deleteProduct,
-    registerSale,
-    saveCoupon,
-    deleteCoupon,
-    registerExpense,
-    importStudents,
-    createStudent,
-    saveStudentWorkoutSheet,
-    updateExerciseWeightInline,
-    finishStudentWorkout,
-    requestWorkoutSheetChange,
-    addStudentAssessment,
   } = c;
 
   // master: carrega o conjunto de exemplo (academias, alunos, faturas)
@@ -190,7 +82,7 @@ export function createMasterActions(c) {
   const LEAD_FIELDS = ['name', 'gym_name', 'city_state', 'students_count', 'phone', 'plan_interest'];
   const submitLead = async (form) => {
     const clean = Object.fromEntries(LEAD_FIELDS.map((k) => [k, String(form?.[k] || '').trim().slice(0, k === 'phone' ? 20 : 80)]));
-    const lead = { id: `lead_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, ...clean, status: 'new', created_at: new Date().toISOString() };
+    const lead = { id: newId('lead'), ...clean, status: 'new', created_at: new Date().toISOString() };
     if (REAL_AUTH && db) {
       // visitante sem login: só cria (as regras validam os campos); não lê nada
       await setDoc(doc(db, 'leads', lead.id), lead).catch((err) => console.warn('Lead não salvo:', err?.code));
@@ -223,7 +115,7 @@ export function createMasterActions(c) {
     if (!title) throw new Error('Dê um título ao comunicado.');
     const audience = Array.isArray(a.audience) && a.audience.length ? a.audience.slice(0, 200) : 'all';
     const item = {
-      id: a.id || `ann_${Date.now()}`,
+      id: a.id || newId('ann'),
       title,
       body: String(a.body || '').trim().slice(0, 600),
       level: ANN_LEVELS.includes(a.level) ? a.level : 'info',
@@ -300,7 +192,7 @@ export function createMasterActions(c) {
 
   const addCmsGalleryItem = async ({ title, category, image_url }) => {
     const newItem = {
-      id: `gal_${Date.now()}`,
+      id: newId('gal'),
       title,
       category,
       image_url,
@@ -365,7 +257,7 @@ export function createMasterActions(c) {
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/(^-|-$)/g, '');
-    const acadId = `acad_${Date.now()}`;
+    const acadId = newId('acad');
 
     const newAcademy = {
       id: acadId,
@@ -388,7 +280,7 @@ export function createMasterActions(c) {
     // Provisiona credencial automática de Diretor para a nova unidade se informado
     const autoAdminUser = payload.admin_email
       ? {
-          id: `usr_${Date.now()}`,
+          id: newId('usr'),
           academy_id: acadId,
           name: `${payload.owner_name} (Diretor)`,
           email: payload.admin_email.trim().toLowerCase(),
@@ -486,11 +378,11 @@ export function createMasterActions(c) {
     const newDueDate = addDaysISO(baseIso, addDays);
 
     const newInvoice = {
-      id: `inv_${Date.now()}`,
+      id: newId('inv'),
       academy_id: acad.id,
       academy_name: acad.name,
       saas_plan: acad.saas_plan,
-      amount: Number(acad.monthly_fee || 249) * months,
+      amount: fromCents(toCents(acad.monthly_fee || 249) * months),
       status: 'paid',
       created_at: today,
       due_date: newDueDate,
@@ -593,7 +485,7 @@ export function createMasterActions(c) {
   const addCatalogExercise = ({ name, muscle_group }) => {
     if (!name || !name.trim()) return;
     const newEx = {
-      id: `ex_${Date.now()}`,
+      id: newId('ex'),
       name: name.trim(),
       muscle_group: muscle_group || 'Peitoral',
     };
@@ -641,7 +533,7 @@ export function createMasterActions(c) {
 
     const cloned = {
       ...JSON.parse(JSON.stringify(tpl)),
-      id: `tpl_${Date.now()}`,
+      id: newId('tpl'),
       academy_id: targetAcademyId,
       title: `${tpl.title} (${acad.name})`,
       updated_at: new Date().toISOString(),
@@ -704,7 +596,7 @@ export function createMasterActions(c) {
 
   const resetDemoData = () => {
     if (!IS_DEMO) return;
-    const seed = buildInitialSeedData();
+    const seed = buildDemoSeed();
     localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
     setStore(seed);
     showToast('Base de dados Olímpica restaurada para o estado inicial.');

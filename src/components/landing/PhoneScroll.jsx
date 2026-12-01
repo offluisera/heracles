@@ -10,7 +10,7 @@
 //   Ele é projetado nos 4 cantos da tela de cada frame (homografia -> matrix3d).
 // - Desktop/tablet (>= 768px, sem reduced-motion): cena fixa guiada por scroll (<Scene />)
 // - Celular ou reduced-motion: versão empilhada, sem pin (<Stacked />)
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { loadFramesWhenNear } from './lazyFrames';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -457,7 +457,7 @@ function Scene() {
     if (!line) return;
     line.style.transition = 'none';
     line.style.strokeDashoffset = '1';
-    // eslint-disable-next-line no-unused-expressions
+     
     line.getBoundingClientRect();
     line.style.transition = 'stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.35s';
     line.style.strokeDashoffset = '0';

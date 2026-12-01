@@ -1,5 +1,5 @@
 // QR de entrada do aluno: a recepção lê e vê na hora se está em dia (funciona sem internet)
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { checkinPayload } from '../../utils/growth';
 

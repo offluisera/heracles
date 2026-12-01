@@ -1,8 +1,9 @@
 // Histórico de pagamentos do aluno + recibo para baixar em PDF (impressão do navegador)
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Receipt, FileDown, X } from 'lucide-react';
 import { formatBRL, formatCPF, formatDateBR } from '../../utils/formatters';
+import { addMoney } from '../../utils/money';
 
 const METHOD = { pix: 'PIX', cash: 'Dinheiro', dinheiro: 'Dinheiro', card: 'Cartão', cartao: 'Cartão', credit: 'Cartão de crédito', debit: 'Cartão de débito' };
 const methodLabel = (m) => METHOD[String(m || '').toLowerCase()] || String(m || 'PIX').toUpperCase();
@@ -78,7 +79,7 @@ export default function PaymentHistoryCard({ student, academy, payments = [] }) 
     () => payments.filter((p) => p.student_id === student.id).sort((a, b) => String(b.paid_at).localeCompare(String(a.paid_at))),
     [payments, student.id]
   );
-  const total = list.reduce((s, p) => s + Number(p.amount || 0), 0);
+  const total = list.reduce(addMoney('amount'), 0);
   const shown = all ? list : list.slice(0, 5);
 
   return (

@@ -1,5 +1,5 @@
 // Master: publica o aviso de status para todos os clientes (faixa no app + página /status)
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Radio, ExternalLink } from 'lucide-react';
 import { STATUS_LEVELS, statusLevel, DEFAULT_STATUS_MESSAGE } from '../../lib/systemStatus';

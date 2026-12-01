@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useHeracles } from '../../../context/HeraclesContext';
 import {
   LogIn,
@@ -6,7 +6,6 @@ import {
   RotateCcw,
   Edit3,
   MessageCircle,
-  ExternalLink,
   Building2,
   ChevronRight,
 } from 'lucide-react';

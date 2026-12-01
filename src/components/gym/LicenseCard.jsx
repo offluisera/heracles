@@ -1,5 +1,5 @@
 // Diretor: situação da licença do HERACLES (valor, vencimento, PIX copia e cola) e uso do plano
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { BadgeCheck, Copy, QrCode, MessageCircle, Users, AlertTriangle } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';

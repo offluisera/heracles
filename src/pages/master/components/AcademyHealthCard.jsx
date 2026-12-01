@@ -1,5 +1,4 @@
 // Saúde das academias: quem não entra no painel há 7+ dias e quantos alunos estão ativos e treinando
-import React from 'react';
 import { Activity, RefreshCw, LogIn, MessageCircle } from 'lucide-react';
 import StatusBadge from './StatusBadge';
 import { buildWhatsAppUrl } from '../../../utils/formatters';

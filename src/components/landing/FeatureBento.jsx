@@ -3,7 +3,7 @@
 // mas na linguagem HERACLES: cantos retos, #161616, linha fina, limão como destaque.
 // Cada cartão mostra um pedaço da UI real do sistema (mesmos nomes do seed) em loop curto (3–4s).
 // Os loops só rodam com o cartão na tela e param com prefers-reduced-motion.
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, MessageCircle, Radar, Wallet, TrendingUp, Dumbbell, TrafficCone } from 'lucide-react';
 import './feature-bento.css';
 

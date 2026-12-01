@@ -1,5 +1,5 @@
 // Lembrete de treino: o aluno escolhe depois de quantos dias sem treinar quer ser lembrado
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { BellRing } from 'lucide-react';
 import { useHeracles } from '../../context/HeraclesContext';
 import {

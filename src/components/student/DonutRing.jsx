@@ -1,6 +1,6 @@
 // src/components/student/DonutRing.jsx
 // Gráfico de pizza (anel) neon com animação de preenchimento
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function DonutRing({
   value = 0,

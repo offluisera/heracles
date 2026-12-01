@@ -1,6 +1,7 @@
 // Receita do HERACLES por academia e cancelamentos (churn). Funções puras: recebem os dados e devolvem números.
 // "Saiu" = licença suspensa (o sistema suspende sozinho após 15 dias de atraso, ou o master suspende).
 import { getTodayISO } from '../utils/formatters';
+import { addMoney } from '../utils/money';
 
 const BILLING = ['active', 'overdue'];
 const monthOf = (iso) => String(iso || '').slice(0, 7);
@@ -29,8 +30,8 @@ export function revenueByAcademy(academies = [], invoices = [], today = getToday
     .map((a) => {
       const inv = invoices.filter((i) => i.academy_id === a.id);
       const paid = inv.filter((i) => i.status === 'paid');
-      const paidTotal = paid.reduce((s, i) => s + Number(i.amount || 0), 0);
-      const open = inv.filter((i) => i.status === 'pending' || i.status === 'overdue').reduce((s, i) => s + Number(i.amount || 0), 0);
+      const paidTotal = paid.reduce(addMoney('amount'), 0);
+      const open = inv.filter((i) => i.status === 'pending' || i.status === 'overdue').reduce(addMoney('amount'), 0);
       const end = churnedAt(a) ? String(churnedAt(a)).slice(0, 10) : today;
       const start = String(a.created_at || end).slice(0, 10);
       const months = Math.max(1, Math.round(daysBetween(start, end) / 30.44));
@@ -55,7 +56,7 @@ export function revenueByAcademy(academies = [], invoices = [], today = getToday
 
 // churn (cancelamentos) e crescimento da receita recorrente
 export function churnStats(academies = [], invoices = [], today = getTodayISO()) {
-  const mrrOf = (list) => list.reduce((s, a) => s + Number(a.monthly_fee || 0), 0);
+  const mrrOf = (list) => list.reduce(addMoney('monthly_fee'), 0);
   const billing = academies.filter((a) => BILLING.includes(a.status));
   const mrr = mrrOf(billing);
 
@@ -76,7 +77,7 @@ export function churnStats(academies = [], invoices = [], today = getTodayISO())
     const joined = academies.filter((a) => a.status !== 'trial' && monthOf(a.created_at) === ym);
     const received = invoices
       .filter((i) => i.status === 'paid' && monthOf(i.paid_at) === ym)
-      .reduce((s, i) => s + Number(i.amount || 0), 0);
+      .reduce(addMoney('amount'), 0);
     return {
       month: ym,
       label: monthLabel(ym),

@@ -1,7 +1,7 @@
 // src/pages/master/OverviewPage.jsx
 // Visão geral do SaaS: receita (com tendência de 6 meses), riscos, o que pede atenção hoje
 // e as últimas ações do painel.
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useHeracles } from '../../context/HeraclesContext';
 import { Link } from 'react-router-dom';
 import { ArrowRight, LogIn, MessageCircle, RotateCcw, ShieldCheck, ChevronRight, TrendingUp, TrendingDown } from 'lucide-react';
@@ -17,6 +17,7 @@ import {
   buildWhatsAppUrl,
   buildB2BOwnerWhatsAppMessage,
 } from '../../utils/formatters';
+import { addMoney } from '../../utils/money';
 
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -30,7 +31,7 @@ function useRevenueSeries(invoices) {
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
       const total = invoices
         .filter((inv) => inv.status !== 'pending' && inv.paid_at && String(inv.paid_at).slice(0, 7) === key)
-        .reduce((s, inv) => s + Number(inv.amount || 0), 0);
+        .reduce(addMoney('amount'), 0);
       series.push({ key, label: MONTHS[d.getMonth()], total });
     }
     return series;

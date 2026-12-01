@@ -2,7 +2,7 @@
 // "Momento de tipografia" entre seções, no estilo do Dropset ("Fully / featured."):
 // duas linhas gigantes, a 1ª em branco e a 2ª em cinza deslocada para a direita.
 // Na paleta HERACLES: Big Shoulders, caixa alta, ponto final em limão.
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 

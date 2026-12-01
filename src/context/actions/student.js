@@ -7,57 +7,19 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
-  onSnapshot,
-  runTransaction,
-  writeBatch,
-  increment,
   query,
   where,
-  limit,
-  orderBy,
 } from 'firebase/firestore';
-import { db, isFirebaseConfigured } from '../../lib/firebase';
-import { IS_DEMO } from '../../lib/env';
+import { db } from '../../lib/firebase';
 import {
   REAL_AUTH,
-  watchAuth,
-  signInStaff,
-  signInStudent,
-  signOutAll,
-  createAuthAccount,
-  changeAccountPassword,
-  requestPasswordReset,
   studentEmail,
-  genPin,
-  changeOwnPin,
-  weakPinReason,
   deleteOwnAccount,
 } from '../../lib/realAuth';
 import { TERMS_VERSION } from '../../lib/legal';
-import { buildInitialSeedData, CATALOG_VERSION } from '../../lib/seedData';
-import { buildExerciseCatalog, normalizeExerciseName } from '../../lib/exerciseCatalog';
-import { addDaysISO, cleanCPF, diffDaysFromToday, getTodayISO, formatBRL } from '../../utils/formatters';
-import { evaluateStudentSemaphore } from '../../utils/semaphore';
-import { checkCoupon, findByReferralCode, normalizeCouponCode } from '../../utils/growth';
+import { getTodayISO } from '../../utils/formatters';
 import { monthKeyNow, shortName } from '../../lib/ranking';
 import { limitError } from '../../lib/license';
-import { regionOfItems, estimateCalories } from '../../utils/workoutInsights';
-import {
-  STORAGE_KEY,
-  SESSION_KEY,
-  SESSION_TTL_MS,
-  IMPERSONATION_TTL_MS,
-  AUDIT_MAX,
-  LEGACY_INVOICE_IDS,
-  readValidSession,
-  ACADEMY_SCOPED,
-  DEFAULT_PLANS,
-  sortPlans,
-  mergeCatalog,
-  missingCatalogItems,
-  emptyRealStore,
-  sampleIds,
-} from '../shared';
 
 export function createStudentActions(c) {
   const {
@@ -65,40 +27,10 @@ export function createStudentActions(c) {
     setStore,
     session,
     setSession,
-    me,
-    meRole,
-    authUid,
-    scopeAcademyId,
-    firebaseConnected,
-    setFirebaseConnected,
-    firebaseConnectedRef,
-    toList,
     showToast,
     logAction,
     syncFailed,
     commitInChunks,
-    writeSampleData,
-    seedCatalogIfEmpty,
-    getStudentWorkoutSheet,
-    DEMO_ONLY_MSG,
-    logout,
-    loginAdmin,
-    loginStudentByCPF,
-    selectActiveStudentForPreview,
-    selectActiveAcademy,
-    masterGuard,
-    createStaffUserReal,
-    updateStaffUserReal,
-    deleteStaffUserReal,
-    createStudentAccessReal,
-    createStudentAccess,
-    resetStudentPin,
-    changeMyPin,
-    createStaffUser,
-    deleteStaffUser,
-    updateStaffUser,
-    impersonateStaffUser,
-    endImpersonation,
   } = c;
 
   // ---------- LGPD ----------
@@ -120,7 +52,7 @@ export function createStudentActions(c) {
     if (REAL_AUTH && db) {
       await updateDoc(doc(db, 'users', session.userId), patch);
       if (isStudent && session.studentId && session.academyId) {
-        await updateDoc(doc(db, 'academies', session.academyId, 'students', session.studentId), { health_consent: Boolean(healthConsent) }).catch(() => {});
+        await updateDoc(doc(db, 'academies', session.academyId, 'students', session.studentId), { health_consent: Boolean(healthConsent) }).catch(syncFailed);
       }
       setSession((prev) => (prev ? { ...prev, termsVersion: TERMS_VERSION } : prev));
     }
@@ -139,7 +71,7 @@ export function createStudentActions(c) {
     const v = Boolean(value);
     if (REAL_AUTH && db) {
       await updateDoc(doc(db, 'academies', student.academy_id, 'students', student.id), { health_consent: v });
-      await updateDoc(doc(db, 'users', session.userId), { health_consent: v }).catch(() => {});
+      await updateDoc(doc(db, 'users', session.userId), { health_consent: v }).catch(syncFailed);
     }
     setStore((prev) => ({ ...prev, students: prev.students.map((s) => (s.id === student.id ? { ...s, health_consent: v } : s)) }));
     showToast(v ? 'Uso dos dados de saúde autorizado.' : 'Autorização dos dados de saúde revogada.');
@@ -182,14 +114,17 @@ export function createStudentActions(c) {
       data_deletion_requested_at: student.data_deletion_requested_at || null,
     };
     const assessments = (store?.assessments || []).filter((a) => a.student_id === studentId);
-    const logs = (store?.workout_logs || []).filter((l) => l.student_id === studentId);
     const sheets = (store?.workout_sheets || []).filter((w) => w.student_id === studentId && !w.is_template);
     const pays = (store?.payments || []).filter((p) => p.student_id === studentId);
 
     if (REAL_AUTH && db) {
       // conta de login do aluno: apaga entrando com o PIN guardado (sem servidor)
       if (student.auth_uid && student.pin_password && student.cpf) {
-        await deleteOwnAccount(studentEmail(student.cpf), student.pin_password).catch(() => {});
+        // sem a conta apagada o aluno ainda consegue entrar: avisa em vez de calar
+        await deleteOwnAccount(studentEmail(student.cpf), student.pin_password).catch((err) => {
+          console.warn('Falha ao apagar a conta de login do aluno:', err);
+          showToast('Dados apagados, mas a conta de login do aluno ficou. Desative o acesso no Firebase Auth.', 'error');
+        });
       }
       const col = (name, id) => doc(db, 'academies', student.academy_id, name, id);
       const ops = [
@@ -203,7 +138,7 @@ export function createStudentActions(c) {
       const logSnap = await getDocs(query(collection(db, 'academies', student.academy_id, 'workout_logs'), where('student_id', '==', studentId)));
       await commitInChunks(logSnap.docs.map((d) => (b) => b.delete(d.ref)));
       if (student.auth_uid) {
-        await updateDoc(doc(db, 'users', student.auth_uid), { active: false, name: label }).catch(() => {});
+        await updateDoc(doc(db, 'users', student.auth_uid), { active: false, name: label }).catch(syncFailed);
       }
     }
     setStore((prev) => ({
@@ -287,7 +222,7 @@ export function createStudentActions(c) {
     if (REAL_AUTH && db) {
       await updateDoc(doc(db, 'academies', student.academy_id, 'students', studentId), clean);
       if (student.auth_uid) {
-        await updateDoc(doc(db, 'users', student.auth_uid), { active: clean.active }).catch(() => {});
+        await updateDoc(doc(db, 'users', student.auth_uid), { active: clean.active }).catch(syncFailed);
       }
     }
     setStore((prev) => ({ ...prev, students: prev.students.map((s) => (s.id === studentId ? { ...s, ...clean } : s)) }));

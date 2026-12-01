@@ -1,5 +1,5 @@
 // HERACLES Motion: animação própria do exercício (preto e branco, 60 fps, sem GIF).
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, Gauge } from 'lucide-react';
 import { FLOOR, VIEW, sample, solve, cycleLength, dir } from '../../lib/motion/engine';
 import { motionFor } from '../../lib/motion/match';

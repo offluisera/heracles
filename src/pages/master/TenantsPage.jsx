@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Search, Plus, Filter, ArrowUpDown, Download } from 'lucide-react';
+import { useState } from 'react';
+import { Search, Download } from 'lucide-react';
 import { downloadCSV, csvMoney } from '../../utils/csv';
 import { formatDateBR } from '../../utils/formatters';
 

@@ -1,6 +1,6 @@
 // src/components/student/StudentModal.jsx
 // Modal / bottom-sheet no padrão V28 (sobe de baixo no celular, centralizado no desktop)
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { X } from 'lucide-react';
 
 export default function StudentModal({ open, onClose, title, children }) {

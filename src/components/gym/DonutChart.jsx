@@ -1,5 +1,4 @@
 // src/components/gym/DonutChart.jsx
-import React from 'react';
 
 export default function DonutChart({
   counts = { ok: 0, expiring: 0, overdue: 0 },

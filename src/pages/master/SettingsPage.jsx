@@ -1,12 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   Download,
   RotateCcw,
   AlertTriangle,
   Database,
-  Cloud,
-  Shield,
-  CheckCircle2,
 } from 'lucide-react';
 import ConfirmDialog from './components/ConfirmDialog';
 import { IS_DEMO } from '../../lib/env';

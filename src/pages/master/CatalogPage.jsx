@@ -1,12 +1,10 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
-  Dumbbell,
   Plus,
   Search,
   Trash2,
   Copy,
   Layers,
-  CheckCircle2,
   X,
 } from 'lucide-react';
 import ConfirmDialog from './components/ConfirmDialog';
