@@ -22,7 +22,7 @@ const faqList = [
   },
   {
     q: 'Os dados financeiros da minha academia ficam seguros?',
-    a: 'Sim. Todos os registros são sincronizados com o Google Cloud Firestore em servidores de alta segurança localizados em São Paulo (sa-east1), com criptografia em trânsito e backups automáticos diários.',
+    a: 'Sim. Todos os registros são sincronizados com o Google Cloud Firestore em servidores de alta segurança localizados em São Paulo (sa-east1), com criptografia em trânsito e em repouso, além de cópias de segurança feitas pela equipe HERACLES.',
   },
 ];
 
