@@ -3,9 +3,14 @@
 // As ações ficam separadas por área em ./actions:
 //   accounts.js  login, sessão, equipe, acesso do aluno, "Entrar como"
 //   student.js   LGPD, conquistas e ranking, lembrete, encerrar/reativar matrícula, limite do plano
-//   academy.js   planos, mensalidades, caixa, recepção, aulas, balcão, cupons, importação, matrícula
+//   academy.js   planos, configurações, mensalidades, caixa, despesas, ajudantes das coleções
+//   frontdesk.js recepção (check-in), professor responsável, aulas e reservas
+//   counter.js   balcão (produtos e vendas) e cupons
+//   enrollment.js matrícula e importação de alunos
 //   workouts.js  fichas, carga, treino concluído, avaliações
-//   master.js    funil, comunicados, status, site, academias, catálogo, backup, dados de exemplo
+//   master.js    funil, comunicados, status, site (CMS e galeria)
+//   saas.js      academias clientes, licenças, box de prêmios
+//   masterData.js dados de exemplo, catálogo global, backup, reset da demo
 // Constantes e funções puras: ./shared.js
 import { createContext, useContext, useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import {
@@ -41,8 +46,13 @@ import {
 import { createAccountActions } from './actions/accounts';
 import { createStudentActions } from './actions/student';
 import { createAcademyActions } from './actions/academy';
+import { createFrontdeskActions } from './actions/frontdesk';
+import { createCounterActions } from './actions/counter';
+import { createEnrollmentActions } from './actions/enrollment';
 import { createWorkoutActions } from './actions/workouts';
 import { createMasterActions } from './actions/master';
+import { createSaasActions } from './actions/saas';
+import { createMasterDataActions } from './actions/masterData';
 import { newId } from '../utils/ids';
 import { useRealtimeSync } from './useRealtimeSync';
 import { commitInChunks, seedCatalogIfEmpty, writeSampleData } from './sampleData';
@@ -392,8 +402,13 @@ export function HeraclesProvider({ children }) {
   Object.assign(c, createAccountActions(c));
   Object.assign(c, createStudentActions(c));
   Object.assign(c, createAcademyActions(c));
+  Object.assign(c, createFrontdeskActions(c));
+  Object.assign(c, createCounterActions(c));
+  Object.assign(c, createEnrollmentActions(c));
   Object.assign(c, createWorkoutActions(c));
   Object.assign(c, createMasterActions(c));
+  Object.assign(c, createSaasActions(c));
+  Object.assign(c, createMasterDataActions(c));
   const {
     logout,
     loginAdmin,
