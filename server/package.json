@@ -1,0 +1,17 @@
+{
+  "name": "heracles-worker",
+  "private": true,
+  "type": "module",
+  "description": "Cobrança Asaas e rotinas diárias do HERACLES, rodando na VPS (substitui as Cloud Functions no plano Spark).",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "run-job": "node src/run-once.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.4.0"
+  }
+}

@@ -10,11 +10,45 @@ PUBLIC_IP="${PUBLIC_IP:-193.202.85.89}"
 SITE=/www/wwwroot/heraclesfit
 ACME=/www/wwwroot/heraclesfit-acme
 NEW_DIST="${1:-}"
+NEW_WORKER="${2:-}"
+WORKER=/opt/heracles-worker
+WORKER_PORT=3200
 
 say()  { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 warn() { printf '\033[1;33m!! %s\033[0m\n' "$*"; }
 die()  { printf '\033[1;31mERRO: %s\033[0m\n' "$*"; exit 1; }
 [ "$(id -u)" = 0 ] || die "Rode como root."
+
+# ------------------------------------------------------------------ bash heracles-setup.sh --asaas
+# Grava a chave do Asaas no .env do worker (digitada aqui, não aparece na tela) e liga a cobrança.
+if [ "${1:-}" = "--asaas" ]; then
+  E="$WORKER/.env"
+  [ -f "$E" ] || die "Worker ainda não instalado: rode bash deploy/enviar.sh no PC antes."
+  # aspas simples: a chave do Asaas tem "$" e o Docker Compose trocaria por variável vazia
+  set_env() { grep -v "^$1=" "$E" > "$E.tmp"; printf "%s='%s'\n" "$1" "$2" >> "$E.tmp"; mv "$E.tmp" "$E"; chmod 600 "$E"; }
+  read -rp "Ambiente do Asaas [production/sandbox] (Enter = production): " AENV
+  AENV="${AENV:-production}"
+  [[ "$AENV" =~ ^(production|sandbox)$ ]] || die "Use production ou sandbox."
+  read -rsp "Cole a chave de API do Asaas (não aparece) e Enter: " AKEY; echo
+  [[ "$AKEY" == \$aact_* ]] || die "Chave não parece do Asaas (começa com \$aact_)."
+  read -rp "Ligar a cobrança automática agora? [s/N] " ON
+  set_env BILLING_ENV "$AENV"
+  # uma chave por ambiente: a de produção não some quando você testa no sandbox
+  if [ "$AENV" = sandbox ]; then set_env ASAAS_API_KEY_SANDBOX "$AKEY"; else set_env ASAAS_API_KEY "$AKEY"; fi
+  if [[ "${ON:-n}" =~ ^[sS] ]]; then set_env BILLING_ENABLED true; else set_env BILLING_ENABLED false; fi
+  unset AKEY
+  (cd "$WORKER" && docker compose up -d --force-recreate 2>&1 | tail -1)
+  sleep 3
+  curl -fsS "http://127.0.0.1:$WORKER_PORT/api/health"; echo
+  TOKEN="$(grep '^ASAAS_WEBHOOK_TOKEN=' "$E" | cut -d= -f2-)"
+  echo
+  echo "No Asaas > Integrações > Webhooks, crie um webhook de Cobranças:"
+  echo "  URL:   https://$DOMAIN/api/asaas/webhook"
+  echo "  Token de autenticação: $TOKEN"
+  echo "  Eventos: PAYMENT_RECEIVED, PAYMENT_CONFIRMED, PAYMENT_OVERDUE, PAYMENT_DELETED"
+  [ "$AENV" = sandbox ] && echo "  (no sandbox: cadastre o mesmo webhook em sandbox.asaas.com)"
+  exit 0
+fi
 
 # ------------------------------------------------------------------ arquivos
 say "Arquivos do site"
@@ -59,6 +93,8 @@ hdr="
 site="
     root $SITE;
     index index.html;
+    access_log /www/wwwlogs/heraclesfit.log;
+    error_log /www/wwwlogs/heraclesfit.error.log;
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml application/manifest+json;
     location = /sw.js {$hdr
@@ -70,6 +106,16 @@ site="
     }
     location = /manifest.webmanifest {$hdr
         default_type application/manifest+json;
+    }
+    location /api/ {
+        proxy_pass http://127.0.0.1:$WORKER_PORT;
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        client_max_body_size 1m;
+        proxy_read_timeout 60s;
     }
     location /assets/ {$hdr
         add_header Cache-Control \"public, max-age=31536000, immutable\";
@@ -139,5 +185,38 @@ else
   echo "certificado já existe"
 fi
 cp "$0" /root/heracles-setup.sh 2>/dev/null || true
+
+# ------------------------------------------------------------------ worker (cobrança Asaas + rotinas)
+say "Worker"
+mkdir -p "$WORKER"
+if [ -n "$NEW_WORKER" ] && [ -d "$NEW_WORKER" ]; then
+  rm -rf "$WORKER/src"
+  cp -r "$NEW_WORKER/src" "$NEW_WORKER/package.json" "$NEW_WORKER/package-lock.json" \
+        "$NEW_WORKER/Dockerfile" "$NEW_WORKER/docker-compose.yml" "$WORKER/"
+  [ -f "$NEW_WORKER/service-account.json" ] && cp "$NEW_WORKER/service-account.json" "$WORKER/service-account.json"
+fi
+# o container roda como uid 10001 (sem conta na VPS): só ele e o root leem a chave
+[ -f "$WORKER/service-account.json" ] && chown 10001:10001 "$WORKER/service-account.json" && chmod 600 "$WORKER/service-account.json"
+mkdir -p "$WORKER/backups" && chown 10001:10001 "$WORKER/backups" && chmod 700 "$WORKER/backups"
+# segredos: criados uma vez, só root lê. A chave do Asaas entra com: bash /root/heracles-setup.sh --asaas
+if [ ! -f "$WORKER/.env" ]; then
+  umask 077
+  cat > "$WORKER/.env" <<EOF
+BILLING_ENABLED=false
+BILLING_ENV=production
+ASAAS_API_KEY=
+ASAAS_WEBHOOK_TOKEN=$(openssl rand -hex 24)
+EOF
+fi
+chmod 600 "$WORKER/.env"
+if [ -f "$WORKER/service-account.json" ] && [ -f "$WORKER/Dockerfile" ]; then
+  (cd "$WORKER" && docker compose up -d --build --quiet-pull 2>&1 | tail -3)
+  sleep 3
+  curl -fsS "http://127.0.0.1:$WORKER_PORT/api/health" && echo
+else
+  warn "Falta a conta de serviço do Firebase: worker NÃO subiu."
+  warn "Console Firebase > Configurações do projeto > Contas de serviço > Gerar nova chave privada."
+  warn "Salve o .json na pasta do projeto no PC e rode bash deploy/enviar.sh de novo."
+fi
 
 say "Pronto: https://$DOMAIN"

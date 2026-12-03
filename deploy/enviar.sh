@@ -22,6 +22,12 @@ echo "==> Empacotando"
 mkdir -p "$TMP/bundle"
 cp -r dist "$TMP/bundle/dist"
 cp deploy/vps-setup.sh "$TMP/bundle/"
+# worker (cobrança Asaas + rotinas): código, sem node_modules nem segredos
+mkdir -p "$TMP/bundle/worker"
+cp -r server/src server/package.json server/package-lock.json server/Dockerfile server/docker-compose.yml "$TMP/bundle/worker/"
+# conta de serviço do Firebase (baixada no Console): só vai se existir no PC
+SA="$(ls ./*adminsdk*.json server/service-account.json 2>/dev/null | head -1 || true)"
+[ -n "$SA" ] && cp "$SA" "$TMP/bundle/worker/service-account.json"
 tar -C "$TMP/bundle" -czf "$TMP/heracles.tgz" .
 echo "pacote: $(du -h "$TMP/heracles.tgz" | cut -f1)"
 
@@ -33,5 +39,5 @@ ssh -t "$VPS" 'set -e
   rm -rf /root/heracles-novo && mkdir -p /root/heracles-novo
   tar -xzf /root/heracles.tgz -C /root/heracles-novo
   rm -f /root/heracles.tgz
-  bash /root/heracles-novo/vps-setup.sh /root/heracles-novo/dist
+  bash /root/heracles-novo/vps-setup.sh /root/heracles-novo/dist /root/heracles-novo/worker
   rm -rf /root/heracles-novo'

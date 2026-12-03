@@ -33,3 +33,6 @@ Thumbs.db
 
 # skills do Claude instaladas localmente (reinstala pelo skills-lock.json)
 .claude/skills/
+
+# conta de serviço do worker (VPS)
+service-account.json
