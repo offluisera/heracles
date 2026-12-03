@@ -2,6 +2,7 @@
 //   cd /opt/heracles-worker && docker compose exec worker node src/run-once.js billing
 // rotinas: billing | licenses | audit
 //   charge <academyId>  -> cobra essa academia agora (fora da janela de 5 dias). Usa BILLING_ENV.
+//   wipe-pins           -> apaga o PIN guardado nas fichas (uma vez, depois do app novo no ar)
 import { JOBS, billing, chargeAcademy } from './jobs.js';
 import { db } from './core.js';
 
@@ -19,6 +20,16 @@ if (name === 'charge') {
     console.log(`[${billing.env()}] fatura ${id}: R$ ${inv.amount} vence ${inv.due_date}`);
     console.log(`cobrança ${inv.charge_id} · link ${inv.payment_url} · pix ${inv.pix_copy_paste ? 'sim' : 'não'}`);
   }
+  process.exit(0);
+}
+
+// apaga pin_password de todas as fichas (os alunos continuam entrando: o PIN vale no Firebase Auth)
+if (name === 'wipe-pins') {
+  const { FieldValue } = await import('firebase-admin/firestore');
+  const snap = await db.collectionGroup('students').get();
+  const withPin = snap.docs.filter((d) => d.data().pin_password != null);
+  for (const d of withPin) await d.ref.update({ pin_password: FieldValue.delete() });
+  console.log(`PINs apagados: ${withPin.length} de ${snap.size} fichas.`);
   process.exit(0);
 }
 

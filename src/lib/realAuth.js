@@ -6,6 +6,7 @@
 //  - O perfil (role, academia, ativo) fica em users/{uid} no Firestore. As regras leem esse documento.
 //  - O master cria contas pelo navegador com um "app secundário", sem sair da própria sessão.
 //  - Aluno: conta interna `<cpf>@aluno.heracles.app`, senha = PIN de 6 dígitos.
+//    O PIN não fica no Firestore: a recepção gera outro pelo servidor da VPS (server/src/students.js).
 // Quando o projeto for para o Blaze, as Functions em functions/ continuam gravando o mesmo users/{uid}.
 import { initializeApp, getApps } from 'firebase/app';
 import {
@@ -19,7 +20,6 @@ import {
   sendPasswordResetEmail,
   reauthenticateWithCredential,
   EmailAuthProvider,
-  deleteUser,
 } from 'firebase/auth';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { auth, db, firebaseConfig, isFirebaseConfigured } from './firebase';
@@ -120,29 +120,7 @@ export async function createAuthAccount(email, password, displayName) {
   }
 }
 
-// troca a senha de uma conta sabendo a senha atual (usado no "Novo PIN" do aluno)
-export async function changeAccountPassword(email, currentPassword, nextPassword) {
-  const sec = secondaryAuth();
-  try {
-    const cred = await signInWithEmailAndPassword(sec, email, currentPassword);
-    await updatePassword(cred.user, nextPassword);
-  } catch (err) {
-    throw new Error(authMessage(err, 'Não foi possível trocar o PIN.'));
-  } finally {
-    await signOut(sec).catch(() => {});
-  }
-}
-
-// apaga uma conta de login sabendo a senha (usado na exclusão de dados do aluno, LGPD)
-export async function deleteOwnAccount(email, password) {
-  const sec = secondaryAuth();
-  try {
-    const cred = await signInWithEmailAndPassword(sec, email, password);
-    await deleteUser(cred.user);
-  } finally {
-    await signOut(sec).catch(() => {});
-  }
-}
+// "Novo PIN" e apagar o login do aluno (LGPD) ficam no servidor: src/lib/serverApi.js -> server/src/students.js
 
 // Observa o login e monta a sessão do app a partir de users/{uid}
 export function watchAuth(onSession) {

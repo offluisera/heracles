@@ -1,10 +1,11 @@
-// HERACLES worker (VPS): agenda das rotinas + webhook do Asaas.
+// HERACLES worker (VPS): agenda das rotinas + webhook do Asaas + acesso do aluno (PIN).
 // Escuta só em 127.0.0.1; o Nginx manda https://heraclesfit.com.br/api/ para cá.
 import http from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { TZ, log } from './core.js';
 import { JOBS, billing, applyPaymentEvent } from './jobs.js';
 import { parseWebhook } from './asaas.js';
+import { resetPin, deleteLogin, HttpError } from './students.js';
 
 const PORT = Number(process.env.PORT || 3200);
 const WEBHOOK_TOKEN = process.env.ASAAS_WEBHOOK_TOKEN || '';
@@ -91,9 +92,27 @@ const send = (res, code, text) => {
   res.end(text);
 };
 
+const sendJson = (res, code, obj) => {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(obj));
+};
+
+// rotas do app (chamadas pelo navegador da equipe, com o ID token do Firebase)
+const APP_ROUTES = { '/api/students/pin': resetPin, '/api/students/delete-login': deleteLogin };
+
 const server = http.createServer(async (req, res) => {
   const path = (req.url || '').split('?')[0];
   if (path === '/api/health') return send(res, 200, `ok · ${billing.env()} · cobrança ${billing.enabled() ? "ligada" : "desligada"}`);
+  if (APP_ROUTES[path]) {
+    if (req.method !== 'POST') return sendJson(res, 405, { error: 'Método não permitido' });
+    try {
+      return sendJson(res, 200, await APP_ROUTES[path](req, await readJson(req, 16 * 1024)));
+    } catch (err) {
+      if (err instanceof HttpError) return sendJson(res, err.status, { error: err.message });
+      log(`${path} falhou:`, err.message);
+      return sendJson(res, 500, { error: 'Erro no servidor. Tente de novo.' });
+    }
+  }
   if (path !== '/api/asaas/webhook') return send(res, 404, 'Não encontrado');
   if (req.method !== 'POST') return send(res, 405, 'Método não permitido');
   if (!sameToken(req.headers['asaas-access-token'], WEBHOOK_TOKEN)) {

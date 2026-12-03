@@ -119,3 +119,15 @@ describe('aluno', () => {
     await assertSucceeds(updateDoc(doc(as('student1'), 'users', 'student1'), { last_login_at: '2026-11-29T10:00:00Z' }));
   });
 });
+
+describe('PIN do aluno', () => {
+  it('ninguém grava o PIN na ficha (ele vive só no Firebase Auth)', async () => {
+    const ref = (uid) => doc(as(uid), 'academies', 'acad_a', 'students', 'stu_1');
+    await assertFails(updateDoc(ref('director'), { pin_password: '123456' }));
+    await assertFails(updateDoc(ref('coach'), { pin_password: '123456' }));
+    await assertFails(updateDoc(ref('student1'), { pin_password: '123456' }));
+    await assertFails(setDoc(doc(as('director'), 'academies', 'acad_a', 'students', 'stu_9'), { id: 'stu_9', name: 'Caio', pin_password: '123456' }));
+    // apagar (null) continua valendo: é o que a exclusão LGPD faz
+    await assertSucceeds(updateDoc(ref('director'), { pin_password: null }));
+  });
+});

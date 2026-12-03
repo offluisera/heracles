@@ -11,11 +11,8 @@ import {
   where,
 } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
-import {
-  REAL_AUTH,
-  studentEmail,
-  deleteOwnAccount,
-} from '../../lib/realAuth';
+import { REAL_AUTH } from '../../lib/realAuth';
+import { callServer } from '../../lib/serverApi';
 import { TERMS_VERSION } from '../../lib/legal';
 import { getTodayISO } from '../../utils/formatters';
 import { monthKeyNow, shortName } from '../../lib/ranking';
@@ -118,12 +115,14 @@ export function createStudentActions(c) {
     const pays = (store?.payments || []).filter((p) => p.student_id === studentId);
 
     if (REAL_AUTH && db) {
-      // conta de login do aluno: apaga entrando com o PIN guardado (sem servidor)
-      if (student.auth_uid && student.pin_password && student.cpf) {
+      // conta de login do aluno: o servidor (VPS) apaga com o Admin SDK
+      if (student.auth_uid) {
         // sem a conta apagada o aluno ainda consegue entrar: avisa em vez de calar
-        await deleteOwnAccount(studentEmail(student.cpf), student.pin_password).catch((err) => {
+        await callServer('students/delete-login', { academyId: student.academy_id, studentId }).catch((err) => {
           console.warn('Falha ao apagar a conta de login do aluno:', err);
-          showToast('Dados apagados, mas a conta de login do aluno ficou. Desative o acesso no Firebase Auth.', 'error');
+          // mantém o vínculo na ficha para dar para tentar de novo
+          studentPatch.auth_uid = student.auth_uid;
+          showToast(`Dados apagados, mas a conta de login do aluno ficou (${err.message}). Exclua de novo para tentar.`, 'error');
         });
       }
       const col = (name, id) => doc(db, 'academies', student.academy_id, name, id);
