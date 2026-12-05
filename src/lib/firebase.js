@@ -6,7 +6,7 @@ import {
   getFirestore,
 } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
-import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 
 import { firebaseConfig, isFirebaseConfigured } from './firebaseConfig';
 
@@ -17,14 +17,15 @@ let auth = null;
 if (isFirebaseConfigured) {
   try {
     app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-    // App Check (proteção contra robôs). Liga quando houver a chave do reCAPTCHA v3 no .env.
+    // App Check (proteção contra robôs). Liga quando houver a chave do reCAPTCHA Enterprise no .env
+    // (o reCAPTCHA clássico/v3 não é mais aceito pelo Firebase). Grátis até 10 mil verificações/mês.
     // Em desenvolvimento usa token de depuração: o navegador mostra no console um token
     // para cadastrar em Console Firebase > App Check > Apps > Gerenciar tokens de depuração.
     const recaptchaKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
     if (recaptchaKey && typeof window !== 'undefined') {
       if (import.meta.env.DEV) self.FIREBASE_APPCHECK_DEBUG_TOKEN = import.meta.env.VITE_APPCHECK_DEBUG_TOKEN || true;
       initializeAppCheck(app, {
-        provider: new ReCaptchaV3Provider(recaptchaKey),
+        provider: new ReCaptchaEnterpriseProvider(recaptchaKey),
         isTokenAutoRefreshEnabled: true,
       });
     }
