@@ -39,8 +39,10 @@ export async function passwordReset(req, body) {
   try {
     link = await getAuth().generatePasswordResetLink(email, { url: `${SITE}/login` });
   } catch (err) {
-    // conta inexistente: responde igual
-    if (err?.code !== 'auth/user-not-found' && err?.code !== 'auth/email-not-found') log('reset de senha falhou:', err?.code || err.message);
+    // conta inexistente: responde igual. Com a proteção contra enumeração de e-mail do Firebase ligada,
+    // conta inexistente volta como auth/internal-error ("Unable to create the email action link").
+    const quiet = ['auth/user-not-found', 'auth/email-not-found', 'auth/internal-error'];
+    if (!quiet.includes(err?.code)) log('reset de senha falhou:', err?.code || err.message);
     return ok;
   }
   // o link do Firebase abre a página padrão; troca pela nossa (/auth/acao) com o mesmo código
