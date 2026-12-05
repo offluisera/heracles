@@ -6,15 +6,20 @@ import './index.css';
 import './styles/gym-theme.css';
 import { registerServiceWorker } from './lib/pwa';
 import { preloadDemoSeed } from './lib/demoSeed';
+import { installErrorReporting } from './lib/errorReport';
+import AppErrorBoundary from './components/AppErrorBoundary';
 
+installErrorReporting();
 registerServiceWorker();
 
 const render = () =>
   ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <AppErrorBoundary>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </AppErrorBoundary>
     </React.StrictMode>
   );
 

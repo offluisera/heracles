@@ -2,7 +2,7 @@
 // - Páginas: tenta a rede; sem rede, usa a última versão salva (index.html).
 // - Arquivos de /assets (nome com hash): salva na primeira vez e reaproveita.
 // - Firebase e outros domínios: não passam por aqui (o Firestore já guarda os dados no aparelho).
-const VERSION = 'heracles-v1';
+const VERSION = 'heracles-v2';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/heracles-icon.svg', '/icon-192.png', '/icon-512.png'];
 const REMINDER_KEY = '/__heracles/reminder';
 

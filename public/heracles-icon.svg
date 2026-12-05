@@ -1,7 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <rect width="512" height="512" fill="#101010"/>
-  <rect x="20" y="20" width="472" height="472" stroke="#CCFF00" stroke-width="8"/>
-  <path d="M128 116H196V222H316V116H384V396H316V284H196V396H128V116Z" fill="#FFFFFF"/>
-  <rect x="404" y="340" width="56" height="56" fill="#CCFF00"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512">
+<title>HERACLES.</title>
+<rect width="64" height="64" rx="14" fill="#101010"/>
+<g transform="translate(-0.69,0.57) scale(0.3143)">
+<rect x="40" y="30" width="30" height="140" fill="#FFFFFF"/><rect x="70" y="86" width="52" height="28" fill="#FFFFFF"/>
+<polygon points="126,30 164,30 144,84 168,84 116,170 132,112 108,112" fill="#CCFF00"/>
+</g>
 </svg>
-

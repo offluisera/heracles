@@ -6,6 +6,7 @@ import { TZ, log } from './core.js';
 import { JOBS, billing, applyPaymentEvent } from './jobs.js';
 import { parseWebhook } from './asaas.js';
 import { resetPin, deleteLogin, HttpError } from './students.js';
+import { clientError } from './clientErrors.js';
 
 const PORT = Number(process.env.PORT || 3200);
 const WEBHOOK_TOKEN = process.env.ASAAS_WEBHOOK_TOKEN || '';
@@ -103,6 +104,14 @@ const APP_ROUTES = { '/api/students/pin': resetPin, '/api/students/delete-login'
 const server = http.createServer(async (req, res) => {
   const path = (req.url || '').split('?')[0];
   if (path === '/api/health') return send(res, 200, `ok · ${billing.env()} · cobrança ${billing.enabled() ? "ligada" : "desligada"}`);
+  if (path === '/api/client-error') {
+    if (req.method !== 'POST') return sendJson(res, 405, { error: 'Método não permitido' });
+    try {
+      return sendJson(res, 200, clientError(req, await readJson(req, 8 * 1024)));
+    } catch {
+      return sendJson(res, 400, { ok: false });
+    }
+  }
   if (APP_ROUTES[path]) {
     if (req.method !== 'POST') return sendJson(res, 405, { error: 'Método não permitido' });
     try {

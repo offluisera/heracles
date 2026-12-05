@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   plugins: [react()],
+  // data do build: aparece nos erros enviados ao log da VPS
+  define: { __RELEASE__: JSON.stringify(new Date().toISOString().slice(0, 16)) },
   resolve: {
     // o Firestore 13 puxa o re2js (257 KB) só para "pipelines", que não usamos
     alias: { re2js: fileURLToPath(new URL('./src/lib/re2js-lite.js', import.meta.url)) },
