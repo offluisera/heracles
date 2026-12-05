@@ -7,6 +7,8 @@ import { JOBS, billing, applyPaymentEvent } from './jobs.js';
 import { parseWebhook } from './asaas.js';
 import { resetPin, deleteLogin, HttpError } from './students.js';
 import { clientError } from './clientErrors.js';
+import { passwordReset } from './passwordReset.js';
+import { mailEnabled } from './mail.js';
 
 const PORT = Number(process.env.PORT || 3200);
 const WEBHOOK_TOKEN = process.env.ASAAS_WEBHOOK_TOKEN || '';
@@ -99,11 +101,15 @@ const sendJson = (res, code, obj) => {
 };
 
 // rotas do app (chamadas pelo navegador da equipe, com o ID token do Firebase)
-const APP_ROUTES = { '/api/students/pin': resetPin, '/api/students/delete-login': deleteLogin };
+const APP_ROUTES = {
+  '/api/students/pin': resetPin,
+  '/api/students/delete-login': deleteLogin,
+  '/api/auth/reset': passwordReset,
+};
 
 const server = http.createServer(async (req, res) => {
   const path = (req.url || '').split('?')[0];
-  if (path === '/api/health') return send(res, 200, `ok · ${billing.env()} · cobrança ${billing.enabled() ? "ligada" : "desligada"}`);
+  if (path === '/api/health') return send(res, 200, `ok · ${billing.env()} · cobrança ${billing.enabled() ? "ligada" : "desligada"} · e-mail ${mailEnabled() ? "ligado" : "desligado"}`);
   if (path === '/api/client-error') {
     if (req.method !== 'POST') return sendJson(res, 405, { error: 'Método não permitido' });
     try {

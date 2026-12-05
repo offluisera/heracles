@@ -50,6 +50,25 @@ if [ "${1:-}" = "--asaas" ]; then
   exit 0
 fi
 
+# ------------------------------------------------------------------ bash heracles-setup.sh --email
+# Grava a chave do Brevo (e-mail de "Esqueci minha senha") no .env do worker. A chave não aparece na tela.
+if [ "${1:-}" = "--email" ]; then
+  E="$WORKER/.env"
+  [ -f "$E" ] || die "Worker ainda não instalado: rode bash deploy/enviar.sh no PC antes."
+  set_env() { grep -v "^$1=" "$E" > "$E.tmp"; printf "%s='%s'\n" "$1" "$2" >> "$E.tmp"; mv "$E.tmp" "$E"; chmod 600 "$E"; }
+  read -rp "Remetente (Enter = nao-responda@$DOMAIN): " FROM
+  FROM="${FROM:-nao-responda@$DOMAIN}"
+  read -rsp "Cole a chave de API do Brevo (não aparece) e Enter: " BKEY; echo
+  [[ "$BKEY" == xkeysib-* ]] || die "Chave não parece do Brevo (começa com xkeysib-)."
+  set_env MAIL_FROM "$FROM"
+  set_env BREVO_API_KEY "$BKEY"
+  unset BKEY
+  (cd "$WORKER" && docker compose up -d --force-recreate 2>&1 | tail -1)
+  sleep 3
+  curl -fsS "http://127.0.0.1:$WORKER_PORT/api/health"; echo
+  exit 0
+fi
+
 # ------------------------------------------------------------------ arquivos
 say "Arquivos do site"
 mkdir -p "$SITE" "$ACME"

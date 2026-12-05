@@ -102,9 +102,23 @@ export async function changeOwnPin(currentPin, nextPin) {
   await updatePassword(user, nextPin);
 }
 
-// o link do e-mail abre /auth/acao (configurado no Firebase) e, no fim, volta para o login
-export const requestPasswordReset = (email) =>
-  sendPasswordResetEmail(auth, email.trim(), { url: `${window.location.origin}/login` });
+// "Esqueci minha senha": o worker manda o e-mail do HERACLES (link para /auth/acao).
+// Se o worker não tem e-mail configurado ou não responde, usa o e-mail padrão do Firebase.
+export async function requestPasswordReset(email) {
+  const clean = email.trim();
+  try {
+    const res = await fetch('/api/auth/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: clean }),
+    });
+    const data = await res.json();
+    if (res.ok && data.ok) return;
+  } catch {
+    /* sem worker: segue para o Firebase */
+  }
+  await sendPasswordResetEmail(auth, clean, { url: `${window.location.origin}/login` });
+}
 
 // página /auth/acao: confere o código do link e grava a senha nova
 export async function checkResetCode(code) {
