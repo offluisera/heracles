@@ -36,3 +36,6 @@ Thumbs.db
 
 # conta de serviço do worker (VPS)
 service-account.json
+
+# cópia dos backups da VPS (dados reais, nunca no git)
+backups-vps/

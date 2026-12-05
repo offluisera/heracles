@@ -73,10 +73,27 @@ bash /root/heracles-setup.sh --asaas                    # grava/troca a chave do
    ```bash
    npx firebase deploy --only firestore:rules
    ```
-3. **Merge e push** (o código só existe neste PC até isso):
-   ```bash
-   git checkout main && git merge --no-ff landing-sem-firebase && git push origin main landing-sem-firebase
-   ```
+3. ~~**Merge e push**~~ — feito em 05/12/2026 (`a7850b8` na main, enviado ao GitHub).
+
+## Roteiro para abrir a produção (preparado em 05/12)
+
+Ferramentas novas (vão para a VPS no próximo `bash deploy/enviar.sh`):
+- `server/src/restore.js` — restaurar backup. Sem `--apply` só conta o que gravaria:
+  ```bash
+  docker compose exec worker node src/run-once.js restore firestore-2026-12-05.ndjson.gz                    # toda a base
+  docker compose exec worker node src/run-once.js restore firestore-2026-12-05.ndjson.gz academies/<id>     # uma academia
+  # depois de conferir, repita com --apply
+  ```
+- `deploy/baixar-backup.sh` — copia os backups da VPS para `backups-vps/` no PC (fora do git). Rodar 1x por semana.
+
+Ordem:
+1. Passos 1 e 2 da seção acima (PINs e regras).
+2. `bash deploy/enviar.sh` (sobe o restore.js) e testar o restore sem `--apply`.
+3. Segurança: trocar chave do Asaas, senha do site e senha do root (só chave SSH).
+4. UptimeRobot em `https://heraclesfit.com.br/api/health` (procurar o texto `ok`).
+5. Teste real: login de academia e de aluno no celular.
+6. Conferir CNPJ e mensalidade das academias no painel master.
+7. Ligar a cobrança (`BILLING_ENABLED=true`) e acompanhar a 1ª fatura no Asaas.
 
 ## Próximos passos
 

@@ -3,6 +3,7 @@
 // rotinas: billing | licenses | audit
 //   charge <academyId>  -> cobra essa academia agora (fora da janela de 5 dias). Usa BILLING_ENV.
 //   wipe-pins           -> apaga o PIN guardado nas fichas (uma vez, depois do app novo no ar)
+//   restore <arquivo> [caminho] [--apply] -> restaura backup (sem --apply só mostra). Ver restore.js
 import { JOBS, billing, chargeAcademy } from './jobs.js';
 import { db } from './core.js';
 
@@ -33,8 +34,18 @@ if (name === 'wipe-pins') {
   process.exit(0);
 }
 
+if (name === 'restore') {
+  const { restoreRun } = await import('./restore.js');
+  const rest = process.argv.slice(3);
+  const [file, prefix = ''] = rest.filter((a) => a !== '--apply');
+  await restoreRun(file, prefix, rest.includes('--apply'));
+  process.exit(0);
+}
+
 if (!JOBS[name]) {
-  console.error(`Uso: node src/run-once.js ${Object.keys(JOBS).join('|')} | charge <academyId>`);
+  console.error(
+    `Uso: node src/run-once.js ${Object.keys(JOBS).join('|')} | charge <academyId> | wipe-pins | restore <arquivo> [caminho] [--apply]`
+  );
   process.exit(1);
 }
 await JOBS[name]();
