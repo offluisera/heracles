@@ -1,5 +1,7 @@
 # HERACLES em produção na VPS — o que foi feito em 02/12/2026 e próximos passos
 
+> **PRÓXIMO PASSO (05/12/2026):** ligar o e-mail de "Esqueci minha senha" pelo **Brevo** — ver item 8 do "Roteiro para abrir a produção".
+
 ## Resumo
 
 - Site no ar em **https://heraclesfit.com.br** (HTTPS Let's Encrypt, renova sozinho; `www` e `http` redirecionam).
