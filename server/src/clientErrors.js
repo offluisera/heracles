@@ -22,6 +22,7 @@ export function clientError(req, body) {
   if (n > PER_IP_PER_MIN || ++globalCount > GLOBAL_PER_MIN) return { ok: false };
 
   const e = body && typeof body === 'object' ? body : {};
+  if (!e.message) return { ok: false };
   const where = e.source ? ` @ ${cleanUrl(e.source)}:${Number(e.line) || 0}:${Number(e.col) || 0}` : '';
   log(
     `erro no navegador [${cut(e.kind, 20)}] ${cut(e.message, 300)}${where}`,
