@@ -109,7 +109,7 @@ Ordem:
 **Melhorias combinadas:**
 - ~~Aviso de erro~~ — feito em 05/12: `POST /api/client-error` grava no log do worker (`docker compose logs worker | grep navegador`). Tela "Algo deu errado" com Recarregar (`AppErrorBoundary`).
 - ~~Ícones do app~~ — feito em 05/12 (PNGs 192/512/maskable/apple-touch e SVG; cache do SW v2).
-- App Check (reCAPTCHA v3, grátis): pegar a chave no Console e ligar.
+- App Check (reCAPTCHA v3): chave do site no `.env` e publicada em 05/12. Falta: chave secreta no Console Firebase → App Check; depois de dias de métricas boas, **Aplicar** no Firestore e no Auth.
 - Monitor de queda: cadastrar `https://heraclesfit.com.br/api/health` no UptimeRobot (grátis).
 - Cópia do backup fora da VPS (ex.: baixar para o PC de vez em quando).
 - Script de restaurar backup (hoje só existe o de salvar).
