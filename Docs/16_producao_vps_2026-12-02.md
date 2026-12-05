@@ -107,7 +107,8 @@ Ordem:
 - Pedir ao Claude para ligar (`BILLING_ENABLED=true`). Com a Academia Teste, a 1ª cobrança real sairia em 09/12 (R$ 249).
 
 **Melhorias combinadas:**
-- Aviso de erro: erros do navegador irem para o log da VPS.
+- ~~Aviso de erro~~ — feito em 05/12: `POST /api/client-error` grava no log do worker (`docker compose logs worker | grep navegador`). Tela "Algo deu errado" com Recarregar (`AppErrorBoundary`).
+- ~~Ícones do app~~ — feito em 05/12 (PNGs 192/512/maskable/apple-touch e SVG; cache do SW v2).
 - App Check (reCAPTCHA v3, grátis): pegar a chave no Console e ligar.
 - Monitor de queda: cadastrar `https://heraclesfit.com.br/api/health` no UptimeRobot (grátis).
 - Cópia do backup fora da VPS (ex.: baixar para o PC de vez em quando).
