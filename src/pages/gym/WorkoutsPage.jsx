@@ -9,7 +9,7 @@ import {
   Search,
   Layers,
 } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { normalizeExerciseName } from '../../lib/exerciseCatalog';
 import ExerciseCombobox from '../../components/gym/ExerciseCombobox';
 import { useGymMetrics } from '../../hooks/useGymMetrics';

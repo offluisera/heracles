@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useHeracles } from '../../../context/HeraclesContext';
+import { useHeracles } from '../../../context/heraclesStore';
 import {
   X,
   MessageCircle,

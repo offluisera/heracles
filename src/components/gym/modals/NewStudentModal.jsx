@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { X, UserPlus } from 'lucide-react';
 import { cleanCPF, formatBRL } from '../../../utils/formatters';
-import { useHeracles } from '../../../context/HeraclesContext';
+import { useHeracles } from '../../../context/heraclesStore';
 import { checkCoupon, findByReferralCode } from '../../../utils/growth';
 
 export default function NewStudentModal({

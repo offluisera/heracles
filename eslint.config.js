@@ -4,7 +4,7 @@ import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default [
-  { ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'functions/node_modules/**', '.claude/**', '.firebase/**'] },
+  { ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'functions/node_modules/**', 'server/node_modules/**', '.claude/**', '.firebase/**'] },
   js.configs.recommended,
   // app (navegador)
   {
@@ -30,7 +30,7 @@ export default [
   },
   // Node: config, scripts, Functions e testes das regras
   {
-    files: ['*.{js,mjs}', 'scripts/**/*.mjs', 'functions/**/*.{js,mjs}', 'tests/**/*.{js,mjs}'],
+    files: ['*.{js,mjs}', 'scripts/**/*.mjs', 'functions/**/*.{js,mjs}', 'server/src/**/*.js', 'tests/**/*.{js,mjs}'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: { ...globals.node } },
     rules: { 'no-unused-vars': ['warn', { args: 'none' }] },
   },

@@ -2,7 +2,7 @@
 // Nova avaliação física: começa com os valores da última avaliação do aluno (só ajustar o que mudou)
 import { useState, useEffect } from 'react';
 import { X, Activity } from 'lucide-react';
-import { useHeracles } from '../../../context/HeraclesContext';
+import { useHeracles } from '../../../context/heraclesStore';
 import { getTodayISO } from '../../../utils/formatters';
 
 const FIELDS = [

@@ -7,6 +7,8 @@ export const SESSION_KEY = 'heracles_active_session_v1';
 export const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 horas de validade
 export const IMPERSONATION_TTL_MS = 30 * 60 * 1000; // "Entrar como" dura no máximo 30 min
 export const AUDIT_MAX = 500;
+// campos do pedido de demonstração do site (as regras do Firestore aceitam só estes)
+export const LEAD_FIELDS = ['name', 'gym_name', 'city_state', 'students_count', 'phone', 'plan_interest'];
 // faturas do seed antigo que apontavam para academias que não existem
 export const LEGACY_INVOICE_IDS = new Set(['inv_102', 'inv_103', 'inv_104']);
 

@@ -1,5 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { homeForRole } from '../../utils/access';
 
 export default function ProtectedRoute({ roles, children }) {

@@ -12,7 +12,7 @@
 //   saas.js      academias clientes, licenças, box de prêmios
 //   masterData.js dados de exemplo, catálogo global, backup, reset da demo
 // Constantes e funções puras: ./shared.js
-import { createContext, useContext, useEffect, useState, useCallback, useRef, useMemo } from 'react';
+import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import {
   collection,
   doc,
@@ -57,12 +57,15 @@ import { newId } from '../utils/ids';
 import { useRealtimeSync } from './useRealtimeSync';
 import { commitInChunks, seedCatalogIfEmpty, writeSampleData } from './sampleData';
 import { toList } from './shared';
+import { HeraclesContext, SIGNED_IN_HINT } from './heraclesStore';
+
+// mantido para quem ainda importa daqui
+export { useHeracles } from './heraclesStore';
 
 // mantidos aqui para quem já importa de HeraclesContext
 export { DEFAULT_PLANS, sampleIds, missingCatalogItems } from './shared';
 
 
-const HeraclesContext = createContext(null);
 
 export function HeraclesProvider({ children }) {
   const [store, setStore] = useState(() => {
@@ -290,8 +293,17 @@ export function HeraclesProvider({ children }) {
   useEffect(() => {
     if (!REAL_AUTH) return;
     setFirebaseConnected(Boolean(authUid));
+    // a landing (sem Firebase) usa esta marca para abrir o app completo para quem está logado
+    if (authReady) {
+      try {
+        if (authUid) localStorage.setItem(SIGNED_IN_HINT, '1');
+        else localStorage.removeItem(SIGNED_IN_HINT);
+      } catch {
+        /* ignore */
+      }
+    }
     if (!authUid) setStore((prev) => emptyRealStore({ ...buildBaseConfig(), cms_settings: prev.cms_settings, system_status: prev.system_status }));
-  }, [authUid]);
+  }, [authUid, authReady]);
 
   // assinaturas do Firestore (login real): ./useRealtimeSync.js
   useRealtimeSync({ authUid, meRole, scopeAcademyId, scopeStudentId, session, setStore });
@@ -594,10 +606,3 @@ export function HeraclesProvider({ children }) {
     </HeraclesContext.Provider>
   );
 }
-
-export function useHeracles() {
-  const ctx = useContext(HeraclesContext);
-  if (!ctx) throw new Error('useHeracles deve ser utilizado dentro de HeraclesProvider');
-  return ctx;
-}
-

@@ -1,7 +1,7 @@
 // src/components/gym/StudentDrawer.jsx
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import {
   X,
   MessageCircle,
@@ -301,19 +301,20 @@ export default function StudentDrawer({
 // Acesso do aluno ao app: CPF + PIN de 6 dígitos (login real)
 function AppAccessCard({ student: initial }) {
   const { store, createStudentAccess, resetStudentPin } = useHeracles();
-  // a ficha aberta é uma cópia; lê a versão atual para ver o PIN novo na hora
+  // a ficha aberta é uma cópia; lê a versão atual para ver o acesso novo na hora
   const student = (store?.students || []).find((s) => s.id === initial.id) || initial;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [show, setShow] = useState(false);
+  // o PIN não fica guardado: aparece só aqui, logo depois de criado ou trocado
+  const [pin, setPin] = useState('');
   const hasAccess = Boolean(student.auth_uid);
 
   const run = async (fn) => {
     setBusy(true);
     setError('');
     try {
-      await fn(student.id);
-      setShow(true);
+      const r = await fn(student.id);
+      setPin(r?.pin || '');
     } catch (err) {
       setError(err?.message || 'Não foi possível concluir.');
     } finally {
@@ -331,12 +332,14 @@ function AppAccessCard({ student: initial }) {
       </div>
       {hasAccess ? (
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[var(--g-mut)]">
-            PIN:{' '}
-            <button type="button" onClick={() => setShow((v) => !v)} className="font-mono font-bold text-white tracking-[0.25em] hover:text-[#CCFF00]" aria-label={show ? 'Esconder PIN' : 'Mostrar PIN'}>
-              {show ? student.pin_password || '—' : '••••••'}
-            </button>
-          </span>
+          {pin ? (
+            <span className="text-[var(--g-mut)]">
+              PIN novo: <span className="font-mono font-bold text-[#CCFF00] tracking-[0.25em]">{pin}</span>
+              <span className="block text-[10px] mt-0.5">Passe ao aluno agora: ele não fica salvo.</span>
+            </span>
+          ) : (
+            <span className="text-[var(--g-mut)]">Esqueceu o PIN? Gere um novo.</span>
+          )}
           <button type="button" disabled={busy} onClick={() => run(resetStudentPin)} className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white font-bold disabled:opacity-50">
             {busy ? 'Gerando…' : 'Novo PIN'}
           </button>

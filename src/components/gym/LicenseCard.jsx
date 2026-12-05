@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { BadgeCheck, Copy, QrCode, MessageCircle, Users, AlertTriangle } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { licensePixCode, planUsage } from '../../lib/license';
 import { buildWhatsAppUrl, diffDaysFromToday, formatBRL, formatDateBR } from '../../utils/formatters';
 

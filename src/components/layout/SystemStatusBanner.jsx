@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, X } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { statusLevel, DEFAULT_STATUS_MESSAGE } from '../../lib/systemStatus';
 
 const KEY = 'heracles_status_dismissed';

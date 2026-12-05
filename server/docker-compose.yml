@@ -1,0 +1,16 @@
+# HERACLES worker. Na VPS fica em /opt/heracles-worker (o vps-setup.sh copia e sobe).
+services:
+  worker:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/service-account.json
+    volumes:
+      - ./service-account.json:/run/secrets/service-account.json:ro
+      - ./backups:/backups
+    ports:
+      - "127.0.0.1:3200:3200"
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }

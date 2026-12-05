@@ -97,8 +97,8 @@ export function createEnrollmentActions(c) {
       academy_id: targetAcademy,
       name: payload.name,
       cpf: cpfClean,
-      // demo: 4 últimos do CPF; login real troca por PIN aleatório logo abaixo
-      pin_password: cpfClean.length >= 4 ? cpfClean.slice(-4) : null,
+      // demo: 4 últimos do CPF; login real: PIN aleatório que não fica guardado (logo abaixo)
+      pin_password: !REAL_AUTH && cpfClean.length >= 4 ? cpfClean.slice(-4) : null,
       phone: payload.phone,
       birth_date: payload.birth_date || null,
       medical_notes: payload.medical_notes || '',
@@ -125,10 +125,11 @@ export function createEnrollmentActions(c) {
     };
 
     // login real: o aluno já sai com acesso ao app (PIN aleatório de 6 dígitos)
+    let appPin = null;
     if (REAL_AUTH) {
       const access = await createStudentAccessReal(newStudent);
       newStudent.auth_uid = access.uid;
-      newStudent.pin_password = access.pin;
+      appPin = access.pin;
     }
 
     let initialPayment = null;
@@ -185,7 +186,7 @@ export function createEnrollmentActions(c) {
     }
     showToast(
       REAL_AUTH
-        ? `${newStudent.name} matriculado. PIN do app: ${newStudent.pin_password}`
+        ? `${newStudent.name} matriculado. PIN do app: ${appPin}`
         : `Aluno ${newStudent.name} matriculado com sucesso.`
     );
     return newStudent;

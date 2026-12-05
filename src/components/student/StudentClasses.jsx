@@ -1,7 +1,7 @@
 // App do aluno: aulas coletivas dos próximos 7 dias com reserva de vaga
 import { useState } from 'react';
 import { CalendarDays, Users, Clock } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { upcomingSessions, dayLabel } from '../../utils/classSchedule';
 
 export default function StudentClasses({ student, blocked }) {

@@ -2,7 +2,7 @@
 // Visão geral do SaaS: receita (com tendência de 6 meses), riscos, o que pede atenção hoje
 // e as últimas ações do painel.
 import { useMemo, useState } from 'react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { Link } from 'react-router-dom';
 import { ArrowRight, LogIn, MessageCircle, RotateCcw, ShieldCheck, ChevronRight, TrendingUp, TrendingDown } from 'lucide-react';
 import KpiCard from './components/KpiCard';

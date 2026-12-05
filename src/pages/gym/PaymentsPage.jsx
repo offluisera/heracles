@@ -11,7 +11,7 @@ import {
   X,
   ExternalLink,
 } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { useGymMetrics } from '../../hooks/useGymMetrics';
 import { useGymMotion } from '../../hooks/useGymMotion';
 import KpiCard from '../../components/gym/KpiCard';

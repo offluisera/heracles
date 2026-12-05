@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, ChevronRight, Rocket, X } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import PixSettingsModal from './modals/PixSettingsModal';
 
 export default function OnboardingCard({ academy, onNewStudent }) {

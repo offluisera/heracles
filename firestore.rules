@@ -26,6 +26,7 @@ service cloud.firestore {
     }
     function isDirector(id) { return inAcademy(id) && role() == 'gym_admin'; }
     function isInstructor(id) { return inAcademy(id) && role() == 'instructor'; }
+    function noPin() { return request.resource.data.get('pin_password', null) == null; }
     // professor só mexe nos alunos que são dele
     function teaches(data) { return data.get('instructor_id', null) == request.auth.uid; }
     function isStudent(academyId, studentId) {
@@ -121,19 +122,18 @@ service cloud.firestore {
         allow read: if isMaster() || isDirector(academyId)
           || (isInstructor(academyId) && teaches(resource.data))
           || isStudent(academyId, studentId);
-        allow create: if isMaster() || isDirector(academyId)
-          || (isInstructor(academyId) && teaches(request.resource.data));
+        // o PIN do aluno vive só no Firebase Auth (o servidor troca): nunca fica gravado na ficha
+        allow create: if noPin() && (isMaster() || isDirector(academyId)
+          || (isInstructor(academyId) && teaches(request.resource.data)));
         allow delete: if isMaster() || isDirector(academyId);
         // aluno: pede nova ficha ou conclui treino (ofensiva sobe de 1 em 1);
         // nunca altera vencimento, plano ou PIN
-        allow update: if isMaster() || isDirector(academyId)
+        allow update: if noPin() && (isMaster() || isDirector(academyId)
           || (isInstructor(academyId) && teaches(resource.data) && teaches(request.resource.data))
           || (isStudent(academyId, studentId)
               && request.resource.data.diff(resource.data).affectedKeys()
-                   .hasOnly(['workout_request', 'streak_count', 'last_workout_at', 'pin_password', 'reminder_opt', 'data_deletion_requested_at', 'health_consent', 'month_goal', 'ranking_opt_in', 'classes_booked'])
-              && request.resource.data.get('streak_count', 0) <= resource.data.get('streak_count', 0) + 1
-              && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['pin_password'])
-                  || request.resource.data.pin_password.matches('^[0-9]{6}$')));
+                   .hasOnly(['workout_request', 'streak_count', 'last_workout_at', 'reminder_opt', 'data_deletion_requested_at', 'health_consent', 'month_goal', 'ranking_opt_in', 'classes_booked'])
+              && request.resource.data.get('streak_count', 0) <= resource.data.get('streak_count', 0) + 1));
       }
 
       match /workout_sheets/{id} {
@@ -218,8 +218,9 @@ service cloud.firestore {
         // ao professor todos os alunos (as regras do Firestore somam permissões)
         allow read: if isMaster() || isDirector(academyId)
           || (isStaff(academyId) && !(sub in ['payments', 'expenses', 'students']));
-        allow write: if isMaster() || isDirector(academyId)
-          || (isStaff(academyId) && !(sub in ['plans', 'students']));
+        // 'students' escreve só pela regra própria (lá fica a trava do PIN)
+        allow write: if sub != 'students' && (isMaster() || isDirector(academyId)
+          || (isStaff(academyId) && sub != 'plans'));
       }
     }
   }

@@ -1,7 +1,7 @@
 // Lembrete de treino: o aluno escolhe depois de quantos dias sem treinar quer ser lembrado
 import { useState } from 'react';
 import { BellRing } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import {
   REMINDER_OPTIONS,
   DEFAULT_REMINDER_DAYS,

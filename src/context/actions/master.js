@@ -2,6 +2,7 @@
 // Recebe o contexto (estado + ações já montadas) e devolve as ações desta área.
 import { doc, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
+import { LEAD_FIELDS } from '../shared';
 import { REAL_AUTH } from '../../lib/realAuth';
 import { newId } from '../../utils/ids';
 
@@ -12,7 +13,6 @@ export function createMasterActions(c) {
   // CAMADA 1: MASTER ADMIN SAAS & CMS
   // ==========================================================
   // ---------- Funil de vendas: pedidos de demonstração do site ----------
-  const LEAD_FIELDS = ['name', 'gym_name', 'city_state', 'students_count', 'phone', 'plan_interest'];
   const submitLead = async (form) => {
     const clean = Object.fromEntries(LEAD_FIELDS.map((k) => [k, String(form?.[k] || '').trim().slice(0, k === 'phone' ? 20 : 80)]));
     const lead = { id: newId('lead'), ...clean, status: 'new', created_at: new Date().toISOString() };

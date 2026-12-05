@@ -13,7 +13,6 @@ import {
   signInStudent,
   signOutAll,
   createAuthAccount,
-  changeAccountPassword,
   requestPasswordReset,
   studentEmail,
   genPin,
@@ -27,6 +26,7 @@ import {
   IMPERSONATION_TTL_MS,
 } from '../shared';
 import { newId } from '../../utils/ids';
+import { callServer } from '../../lib/serverApi';
 
 export function createAccountActions(c) {
   const {
@@ -251,7 +251,7 @@ export function createAccountActions(c) {
     return { uid, pin };
   };
 
-  // aluno antigo (sem acesso): cria a conta e grava o PIN na ficha
+  // aluno antigo (sem acesso): cria a conta. O PIN aparece uma vez e não fica guardado.
   const createStudentAccess = async (studentId) => {
     const student = (store?.students || []).find((s) => s.id === studentId);
     if (!student) throw new Error('Aluno não encontrado.');
@@ -265,24 +265,26 @@ export function createAccountActions(c) {
       return { pin };
     }
     const { uid, pin } = await createStudentAccessReal(student);
-    const patch = { auth_uid: uid, pin_password: pin };
+    const patch = { auth_uid: uid };
     setStore((prev) => ({ ...prev, students: prev.students.map((s) => (s.id === studentId ? { ...s, ...patch } : s)) }));
     await updateDoc(doc(db, 'academies', student.academy_id, 'students', studentId), patch);
     showToast(`Acesso ao app criado. PIN: ${pin}`);
     return { pin };
   };
 
-  // novo PIN: entra na conta com o PIN atual e troca (funciona sem servidor)
+  // novo PIN: o servidor (VPS) troca a senha com o Admin SDK, sem precisar do PIN atual.
+  // Devolve o PIN para mostrar uma vez; ele não fica guardado em lugar nenhum.
   const resetStudentPin = async (studentId) => {
     const student = (store?.students || []).find((s) => s.id === studentId);
     if (!student) throw new Error('Aluno não encontrado.');
-    const pin = genPin();
+    let pin;
     if (REAL_AUTH) {
-      if (!student.auth_uid || !student.pin_password) throw new Error('Este aluno ainda não tem acesso ao app.');
-      await changeAccountPassword(studentEmail(student.cpf), student.pin_password, pin);
-      await updateDoc(doc(db, 'academies', student.academy_id, 'students', studentId), { pin_password: pin });
+      if (!student.auth_uid) throw new Error('Este aluno ainda não tem acesso ao app.');
+      ({ pin } = await callServer('students/pin', { academyId: student.academy_id, studentId }));
+    } else {
+      pin = genPin();
+      setStore((prev) => ({ ...prev, students: prev.students.map((s) => (s.id === studentId ? { ...s, pin_password: pin } : s)) }));
     }
-    setStore((prev) => ({ ...prev, students: prev.students.map((s) => (s.id === studentId ? { ...s, pin_password: pin } : s)) }));
     showToast(`Novo PIN de ${student.name.split(' ')[0]}: ${pin}`);
     return { pin };
   };
@@ -298,19 +300,13 @@ export function createAccountActions(c) {
     if (weak) throw new Error(weak);
     if (next === cur) throw new Error('O PIN novo precisa ser diferente do atual.');
     if (REAL_AUTH) {
+      // só no Firebase Auth: a recepção gera outro pelo servidor, não precisa do PIN guardado
       await changeOwnPin(cur, next);
-      try {
-        await updateDoc(doc(db, 'academies', student.academy_id, 'students', student.id), { pin_password: next });
-      } catch {
-        // a recepção precisa do PIN gravado para gerar outro; se não gravou, volta o PIN antigo
-        await changeOwnPin(next, cur).catch(() => {});
-        throw new Error('Não foi possível salvar o PIN novo. Tente de novo.');
-      }
     } else {
       const expected = student.pin_password || cleanCPF(student.cpf).slice(-4);
       if (cur !== expected) throw new Error('PIN atual incorreto.');
+      setStore((prev) => ({ ...prev, students: prev.students.map((s) => (s.id === student.id ? { ...s, pin_password: next } : s)) }));
     }
-    setStore((prev) => ({ ...prev, students: prev.students.map((s) => (s.id === student.id ? { ...s, pin_password: next } : s)) }));
     showToast('PIN trocado. Use o novo no próximo acesso.');
   };
 

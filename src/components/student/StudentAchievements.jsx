@@ -1,7 +1,7 @@
 // App do aluno: conquistas (nível, meta do mês, medalhas) e ranking de frequência do mês
 import { useState } from 'react';
 import { Trophy, Flame, Target, Crown, EyeOff, Users } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { CATEGORIES, TIERS } from '../../lib/achievements';
 import { MONTHS_PT } from '../../utils/workoutInsights';
 import BadgeMedal from './BadgeMedal';

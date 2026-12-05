@@ -1,6 +1,6 @@
 // src/hooks/useGymMetrics.js
 import { useMemo } from 'react';
-import { useHeracles } from '../context/HeraclesContext';
+import { useHeracles } from '../context/heraclesStore';
 import { evaluateStudentSemaphore } from '../utils/semaphore';
 import { getTodayISO } from '../utils/formatters';
 import { addMoney } from '../utils/money';

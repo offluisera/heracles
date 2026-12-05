@@ -2,7 +2,7 @@
 // Planos que a academia vende (Mensal, Trimestral...). Diretor e master editam; a equipe só vê.
 import { useMemo, useState } from 'react';
 import { Plus, Pencil, Archive, RotateCcw, X, Tags } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { formatBRL } from '../../utils/formatters';
 
 const EMPTY = { name: '', price: '', duration_days: 30 };

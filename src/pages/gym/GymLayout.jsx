@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Outlet, useLocation, Navigate, useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { useGymMetrics } from '../../hooks/useGymMetrics';
 import Sidebar from '../../components/gym/Sidebar';
 import AnnouncementsBar from '../../components/gym/AnnouncementsBar';

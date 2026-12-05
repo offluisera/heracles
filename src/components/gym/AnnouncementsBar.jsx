@@ -1,7 +1,7 @@
 // Painel da academia: comunicados do HERACLES (novidades, manutenção). Cada um pode ser dispensado.
 import { useState } from 'react';
 import { Megaphone, X } from 'lucide-react';
-import { useHeracles } from '../../context/HeraclesContext';
+import { useHeracles } from '../../context/heraclesStore';
 import { announcementsFor, annLevel } from '../../lib/announcements';
 
 const KEY = 'heracles_ann_dismissed';
