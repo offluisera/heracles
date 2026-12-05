@@ -89,18 +89,27 @@ Ferramentas novas (vão para a VPS no próximo `bash deploy/enviar.sh`):
 Ordem:
 1. ~~Passos 1 e 2 da seção acima~~ — feito em 05/12: `wipe-pins` (2 de 2), PIN tirado dos 4 backups (só o campo; 415 docs cada), regras publicadas.
 2. ~~`bash deploy/enviar.sh` e testar o restore~~ — feito em 05/12: restore sem `--apply` leu 415 docs (base toda) e 4 (uma academia).
-3. Segurança: trocar chave do Asaas, senha do site e senha do root (só chave SSH).
+3. Segurança: trocar chave do Asaas (adiado pelo usuário em 05/12), senha do site. Senha do root: **não mexer por enquanto** (decisão de 05/12).
 4. ~~UptimeRobot~~ — feito em 05/12: monitor HTTP do site + monitor Keyword em `/api/health` (alerta se faltar `ok · production`), 5 min, aviso por e-mail.
-5. Teste real: login de academia e de aluno no celular.
+5. ~~Teste real de login~~ — ok em 05/12.
 6. Conferir CNPJ e mensalidade das academias no painel master.
-7. Ligar a cobrança (`BILLING_ENABLED=true`) e acompanhar a 1ª fatura no Asaas.
+7. Ligar a cobrança (`BILLING_ENABLED=true`) e acompanhar a 1ª fatura no Asaas. Antes: chave nova do Asaas.
+8. **E-mail de "Esqueci minha senha" pelo Brevo** (código pronto e no ar; falta ligar):
+   1. Criar conta grátis em https://www.brevo.com (300 e-mails/dia).
+   2. Brevo → *Remetentes e domínios* → adicionar `heraclesfit.com.br` e copiar os registros DNS (SPF/DKIM/DMARC) para a **Cloudflare**. Esperar o Brevo marcar como verificado.
+   3. Brevo → *SMTP e API* → *Chaves de API* → criar chave (`xkeysib-...`).
+   4. Na VPS: `bash /root/heracles-setup.sh --email` → remetente (Enter = `nao-responda@heraclesfit.com.br`) e colar a chave (não aparece na tela).
+   5. Conferir `https://heraclesfit.com.br/api/health` → `e-mail ligado`, e testar "Esqueci minha senha" com um e-mail da equipe.
+9. **App Check**: token já em 1 dia. Olhar *App Check → Métricas* por 3–7 dias; se quase tudo "verificado", **Aplicar** no Firestore e no Auth.
+10. **Academia Teste** vence em 14/12 (vira atrasada em 15/12, suspensa ~29/12): mudar a data ou apagar quando entrarem academias reais.
+11. Cópia dos backups no PC: `bash deploy/baixar-backup.sh` 1x por semana (última: 05/12).
 
 ## Próximos passos
 
 **Segurança (logo):**
 - Trocar a **chave de produção do Asaas** (foi escrita no chat) e gravar com `bash /root/heracles-setup.sh --asaas`.
 - Trocar a **senha do login** do site (foi escrita no chat).
-- Usar só a chave SSH (já criada no PC) e trocar/desligar a senha do root.
+- Usar só a chave SSH (já criada no PC) e trocar/desligar a senha do root — **adiado** (05/12: usuário pediu para não mexer por enquanto).
 
 **Para ligar a cobrança real:**
 - Conferir CNPJ e mensalidade de cada academia no painel master.
