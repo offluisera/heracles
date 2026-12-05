@@ -90,7 +90,7 @@ Ordem:
 1. ~~Passos 1 e 2 da seção acima~~ — feito em 05/12: `wipe-pins` (2 de 2), PIN tirado dos 4 backups (só o campo; 415 docs cada), regras publicadas.
 2. ~~`bash deploy/enviar.sh` e testar o restore~~ — feito em 05/12: restore sem `--apply` leu 415 docs (base toda) e 4 (uma academia).
 3. Segurança: trocar chave do Asaas, senha do site e senha do root (só chave SSH).
-4. UptimeRobot em `https://heraclesfit.com.br/api/health` (procurar o texto `ok`).
+4. ~~UptimeRobot~~ — feito em 05/12: monitor HTTP do site + monitor Keyword em `/api/health` (alerta se faltar `ok · production`), 5 min, aviso por e-mail.
 5. Teste real: login de academia e de aluno no celular.
 6. Conferir CNPJ e mensalidade das academias no painel master.
 7. Ligar a cobrança (`BILLING_ENABLED=true`) e acompanhar a 1ª fatura no Asaas.
