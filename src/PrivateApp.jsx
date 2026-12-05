@@ -16,6 +16,7 @@ const LoginPage = lazy(() => import('./pages/LoginPage'));
 const StudentDemoPage = lazy(() => import('./pages/StudentDemoPage'));
 const StatusPage = lazy(() => import('./pages/StatusPage'));
 const LegalPage = lazy(() => import('./pages/LegalPage'));
+const AuthActionPage = lazy(() => import('./pages/AuthActionPage'));
 const MotionLabPage = import.meta.env.DEV ? lazy(() => import('./pages/MotionLabPage')) : null;
 
 // Módulos do Novo Painel da Academia V28 (Dashboard V28)
@@ -67,6 +68,8 @@ function AppContent() {
             {MotionLabPage && <Route path="/motion-lab" element={<MotionLabPage />} />}
             <Route path="/termos" element={<LegalPage kind="termos" />} />
             <Route path="/privacidade" element={<LegalPage kind="privacidade" />} />
+            {/* links dos e-mails do Firebase (senha nova, confirmar e-mail) */}
+            <Route path="/auth/acao" element={<AuthActionPage />} />
 
             {/* Demo pública do App do Aluno (roda no iframe do celular da landing) */}
             <Route path="/demo/aluno" element={<StudentDemoPage />} />

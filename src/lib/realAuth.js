@@ -18,6 +18,9 @@ import {
   updateProfile,
   signOut,
   sendPasswordResetEmail,
+  verifyPasswordResetCode,
+  confirmPasswordReset,
+  applyActionCode,
   reauthenticateWithCredential,
   EmailAuthProvider,
 } from 'firebase/auth';
@@ -48,6 +51,8 @@ const AUTH_ERRORS = {
   'auth/email-already-in-use': 'Esse e-mail já tem uma conta. Reative o acesso em vez de criar outro.',
   'auth/weak-password': 'Senha fraca: use pelo menos 6 caracteres.',
   'auth/operation-not-allowed': 'Login por e-mail/senha não está ativado no Firebase.',
+  'auth/expired-action-code': 'Este link expirou. Peça um novo em "Esqueci minha senha".',
+  'auth/invalid-action-code': 'Este link não vale mais (já foi usado ou é antigo). Peça um novo.',
 };
 export const authMessage = (err, fallback = 'Não foi possível entrar agora.') =>
   AUTH_ERRORS[err?.code] || err?.message || fallback;
@@ -97,7 +102,34 @@ export async function changeOwnPin(currentPin, nextPin) {
   await updatePassword(user, nextPin);
 }
 
-export const requestPasswordReset = (email) => sendPasswordResetEmail(auth, email.trim());
+// o link do e-mail abre /auth/acao (configurado no Firebase) e, no fim, volta para o login
+export const requestPasswordReset = (email) =>
+  sendPasswordResetEmail(auth, email.trim(), { url: `${window.location.origin}/login` });
+
+// página /auth/acao: confere o código do link e grava a senha nova
+export async function checkResetCode(code) {
+  try {
+    return await verifyPasswordResetCode(auth, code);
+  } catch (err) {
+    throw new Error(authMessage(err, 'Link inválido.'));
+  }
+}
+
+export async function finishPasswordReset(code, password) {
+  try {
+    await confirmPasswordReset(auth, code, password);
+  } catch (err) {
+    throw new Error(authMessage(err, 'Não foi possível trocar a senha.'));
+  }
+}
+
+export async function confirmEmailLink(code) {
+  try {
+    await applyActionCode(auth, code);
+  } catch (err) {
+    throw new Error(authMessage(err, 'Link inválido.'));
+  }
+}
 
 // ---------- app secundário: cria contas sem derrubar a sessão de quem está logado ----------
 function secondaryAuth() {
