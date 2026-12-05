@@ -108,6 +108,7 @@ Ordem:
 
 **Melhorias combinadas:**
 - ~~Aviso de erro~~ — feito em 05/12: `POST /api/client-error` grava no log do worker (`docker compose logs worker | grep navegador`). Tela "Algo deu errado" com Recarregar (`AppErrorBoundary`).
+- E-mail de senha nova (05/12): página própria `/auth/acao` (`src/pages/AuthActionPage.jsx`) + modelo `Docs/email/redefinir-senha.html` (logo em `public/email/heracles-logo.png`). No Console Firebase → Authentication → Modelos → Redefinição de senha: idioma pt-BR, remetente "HERACLES.", assunto, colar o HTML e **Personalizar URL de ação** = `https://heraclesfit.com.br/auth/acao`. Opcional: domínio próprio do remetente (registros DNS).
 - ~~Ícones do app~~ — feito em 05/12 (PNGs 192/512/maskable/apple-touch e SVG; cache do SW v2).
 - App Check: **funcionando desde 05/12** com **reCAPTCHA Enterprise** (o clássico/v3 foi descontinuado pelo Firebase). Chave do site no `.env` (`VITE_RECAPTCHA_SITE_KEY`), provedor `ReCaptchaEnterpriseProvider`. Teste num navegador normal: troca do token → 200. Grátis até 10 mil verificações/mês (cada token = 1); acima disso o Google pede cobrança. Falta: subir a vida do token para 1 dia (hoje 1 h), acompanhar as métricas alguns dias e só então **Aplicar** no Firestore e no Auth. Obs.: navegador automatizado tira nota baixa (403 "App attestation failed") e o SDK espera 1 dia antes de tentar de novo.
 - Monitor de queda: cadastrar `https://heraclesfit.com.br/api/health` no UptimeRobot (grátis).
