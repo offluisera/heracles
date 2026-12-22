@@ -1,5 +1,5 @@
 // POST /api/auth/reset {email} — "Esqueci minha senha" com o e-mail do HERACLES (o Firebase não deixa
-// editar o modelo neste projeto). O Admin SDK gera o link; o e-mail sai pelo Brevo (mail.js).
+// editar o modelo neste projeto). O Admin SDK gera o link; o e-mail sai pelo servidor de e-mail da VPS (mail.js).
 // Sempre responde igual (não revela se o e-mail existe). Sem e-mail configurado: {fallback:true} e o
 // navegador usa o e-mail padrão do Firebase.
 import { readFileSync } from 'node:fs';

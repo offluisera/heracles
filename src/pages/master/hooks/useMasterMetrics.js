@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { diffDaysFromToday } from '../../../utils/formatters';
 import { addMoney } from '../../../utils/money';
+import { isInternalAcademy } from '../../../lib/saasMetrics';
 
 export function useMasterMetrics(store) {
   return useMemo(() => {
@@ -24,7 +25,10 @@ export function useMasterMetrics(store) {
       };
     });
 
-    const billingAcademies = academiesWithMetrics.filter(
+    // contas internas (academia de teste do dono) ficam fora de receita, risco e alertas
+    const counted = academiesWithMetrics.filter((a) => !isInternalAcademy(a));
+
+    const billingAcademies = counted.filter(
       (a) => a.status === 'active' || a.status === 'overdue'
     );
 
@@ -35,7 +39,7 @@ export function useMasterMetrics(store) {
 
     const arr = mrr * 12;
 
-    const atRiskAcademies = academiesWithMetrics.filter(
+    const atRiskAcademies = counted.filter(
       (a) => a.status === 'overdue' || a.status === 'suspended'
     );
 
@@ -44,11 +48,11 @@ export function useMasterMetrics(store) {
       0
     );
 
-    const expiringIn7Days = academiesWithMetrics.filter(
+    const expiringIn7Days = counted.filter(
       (a) => a.status !== 'suspended' && a.daysUntilDue >= 0 && a.daysUntilDue <= 7
     );
 
-    const totalStudents = academiesWithMetrics.reduce(
+    const totalStudents = counted.reduce(
       (sum, a) => sum + a.computed_students,
       0
     );
@@ -77,15 +81,15 @@ export function useMasterMetrics(store) {
     // 1. Licenças atrasadas (mais atrasadas primeiro: daysUntilDue negativo menor)
     // 2. Licenças vencendo em até 7 dias
     // 3. Trials vencendo em até 5 dias
-    const overdueList = academiesWithMetrics
+    const overdueList = counted
       .filter((a) => a.status === 'overdue')
       .sort((a, b) => a.daysUntilDue - b.daysUntilDue);
 
-    const expiringSoonList = academiesWithMetrics
+    const expiringSoonList = counted
       .filter((a) => a.status === 'active' && a.daysUntilDue >= 0 && a.daysUntilDue <= 7)
       .sort((a, b) => a.daysUntilDue - b.daysUntilDue);
 
-    const trialExpiringList = academiesWithMetrics
+    const trialExpiringList = counted
       .filter((a) => a.status === 'trial' && a.daysUntilDue <= 5)
       .sort((a, b) => a.daysUntilDue - b.daysUntilDue);
 

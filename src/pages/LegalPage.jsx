@@ -98,7 +98,7 @@ function Privacy({ L }) {
       </Section>
       <Section title="4. Onde ficam e com quem compartilhamos">
         <p>
-          Os dados ficam no Google Firebase (Google Cloud), com banco de dados na região de São Paulo (southamerica-east1) e tráfego criptografado. O Google atua como suboperador. Mensagens de WhatsApp são abertas no seu aparelho; o HERACLES não envia seus dados para o WhatsApp.
+          Os dados ficam no Google Firebase (Google Cloud), com banco de dados na região de São Paulo (southamerica-east1) e tráfego criptografado. O Google atua como suboperador. Mensagens de WhatsApp são abertas no seu aparelho; o HERACLES não envia seus dados para o WhatsApp. Os e-mails do sistema (senha nova, avisos) saem do nosso próprio servidor. Para medir visitas ao site público usamos o Umami, hospedado no nosso servidor, sem cookies e sem identificar o visitante; as áreas logadas (academia, recepção e aluno) não são medidas.
         </p>
       </Section>
       <Section title="5. Por quanto tempo">

@@ -1,6 +1,6 @@
 # HERACLES em produção na VPS — o que foi feito em 02/12/2026 e próximos passos
 
-> **PRÓXIMO PASSO (05/12/2026):** ligar o e-mail de "Esqueci minha senha" pelo **Brevo** — ver item 8 do "Roteiro para abrir a produção".
+> **PRÓXIMO PASSO (22/12/2026):** gerar a chave nova do Asaas (código SMS do dono) e gravar na VPS com `bash /root/heracles-setup.sh --asaas`; apagar a chave antiga "Heracles" no Asaas. Depois: App Check (item 9) e a cobrança (item 7).
 
 ## Resumo
 
@@ -91,20 +91,15 @@ Ferramentas novas (vão para a VPS no próximo `bash deploy/enviar.sh`):
 Ordem:
 1. ~~Passos 1 e 2 da seção acima~~ — feito em 05/12: `wipe-pins` (2 de 2), PIN tirado dos 4 backups (só o campo; 415 docs cada), regras publicadas.
 2. ~~`bash deploy/enviar.sh` e testar o restore~~ — feito em 05/12: restore sem `--apply` leu 415 docs (base toda) e 4 (uma academia).
-3. Segurança: trocar chave do Asaas (adiado pelo usuário em 05/12), senha do site. Senha do root: **não mexer por enquanto** (decisão de 05/12).
+3. Segurança: trocar chave do Asaas (22/12: o Asaas pede código por SMS; o usuário gera a chave e ela vai para a VPS com `heracles-setup.sh --asaas`), senha do site. Senha do root: **não mexer por enquanto** (decisão de 05/12).
 4. ~~UptimeRobot~~ — feito em 05/12: monitor HTTP do site + monitor Keyword em `/api/health` (alerta se faltar `ok · production`), 5 min, aviso por e-mail.
 5. ~~Teste real de login~~ — ok em 05/12.
 6. Conferir CNPJ e mensalidade das academias no painel master.
 7. Ligar a cobrança (`BILLING_ENABLED=true`) e acompanhar a 1ª fatura no Asaas. Antes: chave nova do Asaas.
-8. **E-mail de "Esqueci minha senha" pelo Brevo** (código pronto e no ar; falta ligar):
-   1. Criar conta grátis em https://www.brevo.com (300 e-mails/dia).
-   2. Brevo → *Remetentes e domínios* → adicionar `heraclesfit.com.br` e copiar os registros DNS (SPF/DKIM/DMARC) para a **Cloudflare**. Esperar o Brevo marcar como verificado.
-   3. Brevo → *SMTP e API* → *Chaves de API* → criar chave (`xkeysib-...`).
-   4. Na VPS: `bash /root/heracles-setup.sh --email` → remetente (Enter = `nao-responda@heraclesfit.com.br`) e colar a chave (não aparece na tela).
-   5. Conferir `https://heraclesfit.com.br/api/health` → `e-mail ligado`, e testar "Esqueci minha senha" com um e-mail da equipe.
+8. ~~E-mail de "Esqueci minha senha"~~ — feito em 22/12 **sem Brevo**: tudo sai do servidor de e-mail da própria VPS (Postfix/Dovecot do aaPanel). Ver "E-mail próprio" abaixo.
 9. **App Check**: token já em 1 dia. Olhar *App Check → Métricas* por 3–7 dias; se quase tudo "verificado", **Aplicar** no Firestore e no Auth.
-10. **Academia Teste** vence em 14/12 (vira atrasada em 15/12, suspensa ~29/12): mudar a data ou apagar quando entrarem academias reais.
-11. Cópia dos backups no PC: `bash deploy/baixar-backup.sh` 1x por semana (última: 05/12).
+10. ~~Academia Teste~~ — 22/12: é a conta de teste do dono. Marcada `internal: true` (ativa, vence 2099-12-31): fica fora da cobrança, da rotina de licenças e das métricas do master (MRR, risco, alertas).
+11. Cópia dos backups no PC: `bash deploy/baixar-backup.sh` 1x por semana (última: 21/12).
 
 ## Próximos passos
 
@@ -129,3 +124,23 @@ Ordem:
 - Trocar também os ícones do app instalado (PNGs 192/512/apple-touch) pelo favicon novo.
 
 **Ainda limitado pelo plano Spark:** nada crítico. O que dependia do Blaze já está no worker.
+
+## E-mail próprio e analytics (22/12/2026)
+
+### E-mail (servidor da VPS, sem Brevo)
+- Domínio `heraclesfit.com.br` no servidor de e-mail do aaPanel (mail_sys). Caixas: `contato@`, `noreply@`, `parcerias@`. Senhas só na VPS em `/root/heracles-mail-senhas.txt` (chmod 600). Webmail/IMAP: `mail.alura.net.br` (certificado válido) ou `mail.heraclesfit.com.br`.
+- DNS na Cloudflare (somente DNS, sem proxy): `A mail`, `MX @ → mail.heraclesfit.com.br`, SPF `v=spf1 ip4:193.202.85.89 a mx include:_spf.firebasemail.com ~all`, DKIM `default._domainkey` (assinado pelo rspamd), DMARC `p=quarantine` com relatório para `contato@`.
+- Worker: `server/src/mail.js` usa SMTP (nodemailer) em `host.docker.internal:587` com STARTTLS, login `noreply@`, `SMTP_TLS_SERVERNAME=mail.alura.net.br`. Responder para: `contato@`. Aviso de lead novo vai para `contato@`.
+- Trocar a senha/remetente: `bash /root/heracles-setup.sh --email`.
+- Testado em 22/12: envio do worker entregue em `contato@` com DKIM `d=heraclesfit.com.br`; `/api/health` = `e-mail ligado`.
+- PTR do IP é `mail.alura.net.br` (mesma VPS). Se algum provedor marcar como spam, ver PTR/HELO e reputação do IP.
+
+### Analytics (Umami na VPS)
+- https://analytics.heraclesfit.com.br (Docker em `/opt/heracles-umami`, 127.0.0.1:3300, Postgres próprio, HTTPS certbot). Instalar/atualizar: `scp -r deploy/umami root@VPS:/tmp/ && bash /tmp/umami/instalar.sh`.
+- Login `admin`; senha só na VPS em `/root/heracles-umami-admin.txt`. Site "HERACLES" = `VITE_UMAMI_WEBSITE_ID` no `.env` do PC.
+- Sem cookie. Só mede páginas públicas (`/`, `/termos`, `/privacidade`, `/demo`); login, master, academia e aluno ficam de fora. Eventos: `cta-demonstracao`, `lead-enviado`, `cta-whatsapp`. Política de privacidade atualizada.
+
+### Dados legais e CMS
+- CNPJ 50.729.756/0001-44 e e-mail do encarregado `contato@heraclesfit.com.br` gravados no CMS. Falta a **razão social** (hoje "Heracles").
+- Foto do topo servida pelo próprio domínio (`/img/...`).
+- Formulário de demonstração: sem WhatsApp, só confirma depois de gravar o pedido; se falhar, mostra erro e o e-mail de contato.

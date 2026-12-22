@@ -51,21 +51,38 @@ if [ "${1:-}" = "--asaas" ]; then
 fi
 
 # ------------------------------------------------------------------ bash heracles-setup.sh --email
-# Grava a chave do Brevo (e-mail de "Esqueci minha senha") no .env do worker. A chave não aparece na tela.
+# Configura o envio pelo servidor de e-mail da VPS no .env do worker. A senha não aparece na tela.
 if [ "${1:-}" = "--email" ]; then
   E="$WORKER/.env"
   [ -f "$E" ] || die "Worker ainda não instalado: rode bash deploy/enviar.sh no PC antes."
+  # aspas simples: o Docker Compose não mexe em "$" dentro delas
   set_env() { grep -v "^$1=" "$E" > "$E.tmp"; printf "%s='%s'\n" "$1" "$2" >> "$E.tmp"; mv "$E.tmp" "$E"; chmod 600 "$E"; }
-  read -rp "Remetente (Enter = nao-responda@$DOMAIN): " FROM
-  FROM="${FROM:-nao-responda@$DOMAIN}"
-  read -rp "E-mail que recebe aviso de lead novo (Enter = pular): " LEADTO
-  read -rsp "Cole a chave de API do Brevo (não aparece) e Enter: " BKEY; echo
-  [[ "$BKEY" == xkeysib-* ]] || die "Chave não parece do Brevo (começa com xkeysib-)."
+  read -rp "Remetente (Enter = noreply@$DOMAIN): " FROM
+  FROM="${FROM:-noreply@$DOMAIN}"
+  read -rp "Usuário SMTP (Enter = $FROM): " SUSER
+  SUSER="${SUSER:-$FROM}"
+  # IFS= mantém espaços no começo e no fim da senha
+  IFS= read -rsp "Senha SMTP (não aparece) e Enter: " SPASS; echo
+  [ -n "$SPASS" ] || die "Senha SMTP vazia."
+  read -rp "E-mail que recebe aviso de lead novo (Enter = contato@$DOMAIN): " LEADTO
+  LEADTO="${LEADTO:-contato@$DOMAIN}"
+  # aspa simples ou "\" no fim quebrariam o .env: recusa antes de gravar qualquer coisa
+  for V in "$FROM" "$SUSER" "$SPASS" "$LEADTO"; do
+    [[ "$V" != *\'* && "$V" != *\\ ]] || die "Aspa simples (') ou barra invertida no fim não são aceitas. Troque o valor (a senha, no painel de e-mail)."
+  done
   set_env MAIL_FROM "$FROM"
-  set_env BREVO_API_KEY "$BKEY"
-  [ -n "$LEADTO" ] && set_env LEAD_NOTIFY_EMAIL "$LEADTO"
-  unset BKEY
-  (cd "$WORKER" && docker compose up -d --force-recreate 2>&1 | tail -1)
+  set_env SMTP_USER "$SUSER"
+  set_env SMTP_PASS "$SPASS"
+  set_env SMTP_HOST host.docker.internal
+  set_env SMTP_PORT 587
+  # o Postfix da VPS serve hoje o certificado de mail.alura.net.br (o único válido), e o nome precisa
+  # bater. Trocar quando houver certificado de mail.heraclesfit.com.br.
+  set_env SMTP_TLS_SERVERNAME mail.alura.net.br
+  set_env MAIL_REPLY_TO "contato@$DOMAIN"
+  set_env LEAD_NOTIFY_EMAIL "$LEADTO"
+  sed -i '/^BREVO_API_KEY=/d' "$E"
+  unset SPASS V
+  (cd "$WORKER" && docker compose up -d --build --force-recreate 2>&1 | tail -3)
   sleep 3
   curl -fsS "http://127.0.0.1:$WORKER_PORT/api/health"; echo
   exit 0

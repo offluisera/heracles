@@ -42,3 +42,4 @@ backups-vps/
 
 # lista de prospecção (dados de terceiros, fica fora do git)
 Docs/leads/
+.alethe/

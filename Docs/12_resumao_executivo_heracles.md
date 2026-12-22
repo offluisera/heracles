@@ -2,7 +2,7 @@
 
 > **O que é:** SaaS B2B Multi-Tenant para gestão de academias integrado a um Web App Mobile-First (PWA) de treinos para alunos.  
 > **Proposta Central:** Substituir catracas físicas caras (`R$ 8.500–R$ 18.000`) e fichas de papel por controle inteligente de acesso, cobrança PIX e retenção direto no celular do aluno.  
-> **URL em Produção (Firebase Hosting):** https://heracles-olympic-saas.web.app  
+> **URL em Produção:** https://heraclesfit.com.br (VPS própria; o antigo heracles-olympic-saas.web.app só redireciona)  
 
 ---
 
@@ -47,5 +47,5 @@ Ninguém treina hoje sem olhar o celular entre as séries. O **HERACLES.** trans
   - **Projeto GCP/Firebase:** `heracles-olympic-saas`
   - **Banco de Dados:** `Cloud Firestore` provisionado em `southamerica-east1` (São Paulo, Brasil) com cache offline multi-aba (`persistentLocalCache`) para funcionamento sem falhas mesmo quando o Wi-Fi/4G oscila no salão de musculação.
   - **Segurança:** Regras Multi-Tenant e RBAC implantadas em `firestore.rules` + índices compostos em `firestore.indexes.json`.
-  - **Hospedagem Global:** `Firebase Hosting` ativo em https://heracles-olympic-saas.web.app.
+  - **Hospedagem:** VPS própria (Nginx/aaPanel) em https://heraclesfit.com.br; o Firebase Hosting antigo só redireciona para lá.
 

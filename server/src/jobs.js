@@ -25,7 +25,7 @@ export async function licenseSweep() {
   let n = 0;
   for (const doc of snap.docs) {
     const a = doc.data();
-    if (!a.due_date) continue;
+    if (a.internal === true || !a.due_date) continue; // conta interna de teste: licença não muda
     const late = diffDays(a.due_date, today);
     const tolerance = Number(a.tolerance_days || 0);
     let next = null;
@@ -57,6 +57,7 @@ export async function auditCleanup() {
 // 1 fatura por ciclo (id fixo: não duplica se rodar 2x)
 export async function chargeAcademy(acadSnap, today = todayISO()) {
   const academy = { id: acadSnap.id, ...acadSnap.data() };
+  if (academy.internal === true) throw new Error('academia interna (teste): não é cobrada');
   const invoiceId = `inv_${academy.id}_${academy.due_date}`;
   const invRef = db.collection('saas_invoices').doc(invoiceId);
   if ((await invRef.get()).exists) return null;
@@ -92,6 +93,7 @@ export async function billingRun() {
   const snap = await db.collection('academies').where('status', 'in', ['active', 'overdue']).get();
   let created = 0;
   for (const acad of snap.docs) {
+    if (acad.data().internal === true) continue; // conta interna de teste: nunca cobra
     const due = acad.data().due_date;
     if (!due || due > limit) continue;
     try {

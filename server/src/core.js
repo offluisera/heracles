@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { initializeApp, cert, getApps } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { log } from './log.js';
 
 const SA_PATH = process.env.GOOGLE_APPLICATION_CREDENTIALS || '/run/secrets/service-account.json';
 if (!getApps().length) initializeApp({ credential: cert(JSON.parse(readFileSync(SA_PATH, 'utf8'))) });
@@ -37,4 +38,4 @@ export async function logAction(action, detail = {}) {
   });
 }
 
-export const log = (...args) => console.log(new Date().toISOString(), ...args);
+export { log };

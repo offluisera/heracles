@@ -18,7 +18,10 @@ export function createMasterActions(c) {
     const lead = { id: newId('lead'), ...clean, status: 'new', created_at: new Date().toISOString() };
     if (REAL_AUTH && db) {
       // visitante sem login: só cria (as regras validam os campos); não lê nada
-      await setDoc(doc(db, 'leads', lead.id), lead).catch((err) => console.warn('Lead não salvo:', err?.code));
+      await setDoc(doc(db, 'leads', lead.id), lead).catch((err) => {
+        console.warn('Lead não salvo:', err?.code);
+        throw err;
+      });
       return;
     }
     setStore((prev) => ({ ...prev, leads: [lead, ...(prev.leads || [])] }));

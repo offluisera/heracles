@@ -8,6 +8,7 @@ import { registerServiceWorker } from './lib/pwa';
 import { preloadDemoSeed } from './lib/demoSeed';
 import { installErrorReporting } from './lib/errorReport';
 import AppErrorBoundary from './components/AppErrorBoundary';
+import AnalyticsTracker from './components/AnalyticsTracker';
 
 installErrorReporting();
 registerServiceWorker();
@@ -17,6 +18,7 @@ const render = () =>
     <React.StrictMode>
       <AppErrorBoundary>
         <BrowserRouter>
+          <AnalyticsTracker />
           <App />
         </BrowserRouter>
       </AppErrorBoundary>

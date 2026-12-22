@@ -11,6 +11,8 @@ services:
       - ./backups:/backups
     ports:
       - "127.0.0.1:3200:3200"
+    # o servidor de e-mail roda no host (Postfix do aaPanel), fora do Docker
+    extra_hosts: ["host.docker.internal:host-gateway"]
     logging:
       driver: json-file
       options: { max-size: "5m", max-file: "3" }

@@ -22,11 +22,15 @@ const MONTH_PT = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set',
 export const monthLabel = (ym) => `${MONTH_PT[Number(ym.slice(5, 7)) - 1]}/${ym.slice(2, 4)}`;
 
 // data em que a academia saiu (suspensa); null se continua
+// academia interna (teste do dono): fora da cobrança, do MRR e dos relatórios
+export const isInternalAcademy = (a) => a?.internal === true;
+
 export const churnedAt = (a) => (a?.status === 'suspended' ? a.churned_at || a.status_changed_at || null : null);
 
 // quanto cada academia já pagou e há quanto tempo é cliente
 export function revenueByAcademy(academies = [], invoices = [], today = getTodayISO()) {
   return academies
+    .filter((a) => !isInternalAcademy(a))
     .map((a) => {
       const inv = invoices.filter((i) => i.academy_id === a.id);
       const paid = inv.filter((i) => i.status === 'paid');
@@ -55,7 +59,8 @@ export function revenueByAcademy(academies = [], invoices = [], today = getToday
 }
 
 // churn (cancelamentos) e crescimento da receita recorrente
-export function churnStats(academies = [], invoices = [], today = getTodayISO()) {
+export function churnStats(allAcademies = [], invoices = [], today = getTodayISO()) {
+  const academies = allAcademies.filter((a) => !isInternalAcademy(a));
   const mrrOf = (list) => list.reduce(addMoney('monthly_fee'), 0);
   const billing = academies.filter((a) => BILLING.includes(a.status));
   const mrr = mrrOf(billing);

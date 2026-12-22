@@ -1,7 +1,7 @@
 // Aviso de lead novo: o formulário "Agendar demonstração" grava em `leads` (sem login) e ninguém ficava
 // sabendo. O worker escuta a coleção e:
 //  - sempre escreve uma linha no log (`docker compose logs worker | grep lead`);
-//  - com e-mail ligado (Brevo) e LEAD_NOTIFY_EMAIL no .env, manda um e-mail e marca `notified_at`.
+//  - com e-mail ligado (servidor de e-mail da VPS) e LEAD_NOTIFY_EMAIL no .env, manda um e-mail e marca `notified_at`.
 // Pedidos com mais de 7 dias não geram aviso (evita enxurrada quando o e-mail é ligado depois).
 import { db, log } from './core.js';
 import { mailEnabled, sendMail } from './mail.js';

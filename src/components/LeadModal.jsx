@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { X, MessageCircle, CheckCircle2, ShieldCheck } from 'lucide-react';
 import { buildWhatsAppUrl } from '../utils/formatters';
 import { useHeracles } from '../context/heraclesStore';
+import { trackEvent } from '../lib/analytics';
 
 export default function LeadModal({
   isOpen,
@@ -19,6 +20,8 @@ export default function LeadModal({
     phone: '',
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [sendError, setSendError] = useState('');
   const { submitLead } = useHeracles();
   const inputRef = useRef(null);
 
@@ -27,6 +30,10 @@ export default function LeadModal({
       setIsSubmitted(false);
       setTimeout(() => inputRef.current?.focus(), 60);
     }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen) trackEvent('cta-demonstracao');
   }, [isOpen]);
 
   useEffect(() => {
@@ -44,8 +51,19 @@ export default function LeadModal({
     e.preventDefault();
     if (!form.name.trim() || !form.phone.trim()) return;
 
-    // Grava o pedido no funil do master (não trava o WhatsApp se falhar)
-    submitLead({ ...form, plan_interest: defaultPlan || 'Geral' }).catch(() => {});
+    // Grava o pedido no funil do master. Com WhatsApp, não trava a conversa se falhar;
+    // sem WhatsApp, o pedido gravado é o único contato: só confirma depois de salvar.
+    const saving = submitLead({ ...form, plan_interest: defaultPlan || 'Geral' }).then(() => trackEvent('lead-enviado'));
+    if (!hasWhatsApp) {
+      setIsSending(true);
+      setSendError('');
+      saving
+        .then(() => setIsSubmitted(true))
+        .catch(() => setSendError('Não conseguimos enviar agora. Tente de novo ou escreva para contato@heraclesfit.com.br.'))
+        .finally(() => setIsSending(false));
+      return;
+    }
+    saving.catch(() => {});
 
     const message = `Olá! Me chamo *${form.name}* da academia *${
       form.gym_name || 'minha unidade'
@@ -58,6 +76,7 @@ export default function LeadModal({
     setIsSubmitted(true);
 
     if (!hasWhatsApp) return;
+    trackEvent('cta-whatsapp');
     const waUrl = buildWhatsAppUrl(targetWhatsApp, message);
     setTimeout(() => {
       window.open(waUrl, '_blank');
@@ -204,12 +223,16 @@ export default function LeadModal({
             </div>
 
             <div className="pt-2">
+              {sendError && (
+                <p role="alert" className="text-[11px] text-[#FF6B6B]">{sendError}</p>
+              )}
               <button
                 type="submit"
-                className="w-full py-3 px-4 bg-[#CCFF00] hover:bg-[#B8E600] text-[#101010] font-extrabold uppercase tracking-wider text-xs flex items-center justify-center gap-2 transition-colors"
+                disabled={isSending}
+                className="disabled:opacity-60 w-full py-3 px-4 bg-[#CCFF00] hover:bg-[#B8E600] text-[#101010] font-extrabold uppercase tracking-wider text-xs flex items-center justify-center gap-2 transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>{hasWhatsApp ? 'Conversar no WhatsApp e Agendar' : 'Pedir demonstração'}</span>
+                <span>{hasWhatsApp ? 'Conversar no WhatsApp e Agendar' : isSending ? 'Enviando…' : 'Pedir demonstração'}</span>
               </button>
             </div>
 

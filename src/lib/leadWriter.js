@@ -4,5 +4,10 @@ import { db } from './firebase';
 
 export async function writeLead(lead) {
   if (!db) return;
-  await setDoc(doc(db, 'leads', lead.id), lead).catch((err) => console.warn('Lead não salvo:', err?.code));
+  try {
+    await setDoc(doc(db, 'leads', lead.id), lead);
+  } catch (err) {
+    console.warn('Lead não salvo:', err?.code);
+    throw err; // o formulário precisa saber: sem WhatsApp, o pedido gravado é o único contato
+  }
 }
