@@ -1,6 +1,6 @@
 # HERACLES em produção na VPS — o que foi feito em 02/12/2026 e próximos passos
 
-> **PRÓXIMO PASSO (22/12/2026):** apagar a chave antiga "Heracles" no Asaas (a nova "HERACLES worker VPS 2026-12" já está na VPS e testada). Decidir se a conta Asaas (hoje pessoa física) passa para o CNPJ antes de ligar a cobrança. Depois: App Check (item 9) e a cobrança (item 7).
+> **PRÓXIMO PASSO (22/12/2026):** dono confirma o código SMS para remover a chave antiga "Heracles" no Asaas; preenche CPF e nome em Master → Site → Dados legais (conta Asaas é pessoa física); troca a senha do master. Cobrança (item 7) só quando entrar a 1ª academia real.
 
 ## Resumo
 
@@ -97,7 +97,7 @@ Ordem:
 6. Conferir CNPJ e mensalidade das academias no painel master.
 7. Ligar a cobrança (`BILLING_ENABLED=true`) e acompanhar a 1ª fatura no Asaas. Antes: chave nova do Asaas.
 8. ~~E-mail de "Esqueci minha senha"~~ — feito em 22/12 **sem Brevo**: tudo sai do servidor de e-mail da própria VPS (Postfix/Dovecot do aaPanel). Ver "E-mail próprio" abaixo.
-9. **App Check**: token já em 1 dia. Olhar *App Check → Métricas* por 3–7 dias; se quase tudo "verificado", **Aplicar** no Firestore e no Auth.
+9. ~~App Check~~ — **aplicado em 22/12** no Firestore (99% verificado, 0 cliente desatualizado) e no Authentication (100%). O worker usa o Admin SDK e não é afetado. Desenvolvimento local precisa de `VITE_APPCHECK_DEBUG_TOKEN` registrado no Console; leitura REST/curl sem token passa a ser recusada.
 10. ~~Academia Teste~~ — 22/12: é a conta de teste do dono. Marcada `internal: true` (ativa, vence 2099-12-31): fica fora da cobrança, da rotina de licenças e das métricas do master (MRR, risco, alertas).
 11. Cópia dos backups no PC: `bash deploy/baixar-backup.sh` 1x por semana (última: 21/12).
 
