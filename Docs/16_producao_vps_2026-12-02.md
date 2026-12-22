@@ -1,6 +1,6 @@
 # HERACLES em produção na VPS — o que foi feito em 02/12/2026 e próximos passos
 
-> **PRÓXIMO PASSO (22/12/2026):** gerar a chave nova do Asaas (código SMS do dono) e gravar na VPS com `bash /root/heracles-setup.sh --asaas`; apagar a chave antiga "Heracles" no Asaas. Depois: App Check (item 9) e a cobrança (item 7).
+> **PRÓXIMO PASSO (22/12/2026):** apagar a chave antiga "Heracles" no Asaas (a nova "HERACLES worker VPS 2026-12" já está na VPS e testada). Decidir se a conta Asaas (hoje pessoa física) passa para o CNPJ antes de ligar a cobrança. Depois: App Check (item 9) e a cobrança (item 7).
 
 ## Resumo
 
@@ -91,7 +91,7 @@ Ferramentas novas (vão para a VPS no próximo `bash deploy/enviar.sh`):
 Ordem:
 1. ~~Passos 1 e 2 da seção acima~~ — feito em 05/12: `wipe-pins` (2 de 2), PIN tirado dos 4 backups (só o campo; 415 docs cada), regras publicadas.
 2. ~~`bash deploy/enviar.sh` e testar o restore~~ — feito em 05/12: restore sem `--apply` leu 415 docs (base toda) e 4 (uma academia).
-3. Segurança: trocar chave do Asaas (22/12: o Asaas pede código por SMS; o usuário gera a chave e ela vai para a VPS com `heracles-setup.sh --asaas`), senha do site. Senha do root: **não mexer por enquanto** (decisão de 05/12).
+3. Segurança: ~~chave nova do Asaas~~ — 22/12: "HERACLES worker VPS 2026-12" gravada na VPS (produção, cobrança desligada) e testada (API 200, webhook ativo); falta apagar a antiga "Heracles". Senha do site (master) ainda não trocada. Senha do root: **não mexer por enquanto** (decisão de 05/12).
 4. ~~UptimeRobot~~ — feito em 05/12: monitor HTTP do site + monitor Keyword em `/api/health` (alerta se faltar `ok · production`), 5 min, aviso por e-mail.
 5. ~~Teste real de login~~ — ok em 05/12.
 6. Conferir CNPJ e mensalidade das academias no painel master.
@@ -141,6 +141,6 @@ Ordem:
 - Sem cookie. Só mede páginas públicas (`/`, `/termos`, `/privacidade`, `/demo`); login, master, academia e aluno ficam de fora. Eventos: `cta-demonstracao`, `lead-enviado`, `cta-whatsapp`. Política de privacidade atualizada.
 
 ### Dados legais e CMS
-- CNPJ 50.729.756/0001-44 e e-mail do encarregado `contato@heraclesfit.com.br` gravados no CMS. Falta a **razão social** (hoje "Heracles").
+- CNPJ 50.729.756/0001-44 e e-mail do encarregado `contato@heraclesfit.com.br` gravados no CMS. Falta a **razão social** (hoje "Heracles"). Atenção: a conta do Asaas está como **pessoa física** (CPF do dono), não no CNPJ; a cobrança sairia em nome da pessoa física.
 - Foto do topo servida pelo próprio domínio (`/img/...`).
 - Formulário de demonstração: sem WhatsApp, só confirma depois de gravar o pedido; se falhar, mostra erro e o e-mail de contato.
