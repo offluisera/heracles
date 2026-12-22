@@ -1,4 +1,14 @@
+# HERACLES. — https://heraclesfit.com.br
 User-agent: *
 Allow: /
+# API, links de conta (trazem código de uso único) e áreas logadas
+Disallow: /api/
+Disallow: /auth/
+Disallow: /gym$
+Disallow: /gym/
+Disallow: /master$
+Disallow: /master/
+Disallow: /app$
+Disallow: /app/
 
 Sitemap: https://heraclesfit.com.br/sitemap.xml

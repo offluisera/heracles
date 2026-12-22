@@ -140,6 +140,14 @@ Ordem:
 - Login `admin`; senha só na VPS em `/root/heracles-umami-admin.txt`. Site "HERACLES" = `VITE_UMAMI_WEBSITE_ID` no `.env` do PC.
 - Sem cookie. Só mede páginas públicas (`/`, `/termos`, `/privacidade`, `/demo`); login, master, academia e aluno ficam de fora. Eventos: `cta-demonstracao`, `lead-enviado`, `cta-whatsapp`. Política de privacidade atualizada.
 
+### SEO e arquivos do site (22/12)
+- `public/robots.txt`: libera o site, bloqueia `/api/`, `/auth/`, `/gym`, `/master`, `/app` (com `$` e `/`, para não pegar `/apple-touch-icon.png`). Aponta o sitemap.
+- `public/sitemap.xml`: `/`, `/termos`, `/privacidade`. Página pública nova entra aqui **e** em `PUBLIC` de `src/lib/pageMeta.js`.
+- `src/lib/pageMeta.js`: título, `canonical` e `meta robots` por rota (antes toda página dizia canonical `/`). Privadas ficam `noindex`.
+- `public/.well-known/security.txt` (contato de segurança, **vence em 22/12/2027**: renovar o `Expires`) e `public/humans.txt`.
+- Nginx (`deploy/vps-setup.sh`): `X-Robots-Tag: noindex` em `/app`, `/gym`, `/master`, `/login`, `/auth`, `/demo`, `/status`; `.well-known/` e `.txt` em UTF-8.
+- Depois do deploy: cadastrar o sitemap no Google Search Console e no Bing Webmaster (propriedade de domínio, verificação por DNS na Cloudflare).
+
 ### Dados legais e CMS
 - CNPJ 50.729.756/0001-44 e e-mail do encarregado `contato@heraclesfit.com.br` gravados no CMS. Falta a **razão social** (hoje "Heracles"). Atenção: a conta do Asaas está como **pessoa física** (CPF do dono), não no CNPJ; a cobrança sairia em nome da pessoa física.
 - Foto do topo servida pelo próprio domínio (`/img/...`).

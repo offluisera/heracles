@@ -155,6 +155,20 @@ site="
         client_max_body_size 1m;
         proxy_read_timeout 60s;
     }
+    # áreas logadas, links de conta e demo: fora do Google (o robots.txt só pede, isto garante)
+    location ~ ^/(app|gym|master|login|auth|demo|status|motion-lab)(/|\$) {$hdr
+        add_header X-Robots-Tag \"noindex, nofollow\" always;
+        try_files \$uri /index.html;
+    }
+    location ^~ /.well-known/ {$hdr
+        default_type text/plain;
+        charset utf-8;
+        try_files \$uri =404;
+    }
+    location ~ ^/(robots|humans)\.txt\$ {$hdr
+        charset utf-8;
+        try_files \$uri =404;
+    }
     location /assets/ {$hdr
         add_header Cache-Control \"public, max-age=31536000, immutable\";
         try_files \$uri =404;

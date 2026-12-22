@@ -1,0 +1,7 @@
+# Achou uma falha de segurança no HERACLES? Escreva para o contato abaixo.
+# Found a security issue? Please email the contact below.
+Contact: mailto:contato@heraclesfit.com.br
+Expires: 2027-12-22T00:00:00.000Z
+Preferred-Languages: pt, en
+Canonical: https://heraclesfit.com.br/.well-known/security.txt
+Policy: https://heraclesfit.com.br/privacidade

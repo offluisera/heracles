@@ -1,10 +1,11 @@
 // Escolhe o shell: a landing abre leve (sem Firebase); qualquer outra página carrega o app completo.
-import { Suspense, lazy, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { PublicProvider } from './context/PublicProvider';
 import { SIGNED_IN_HINT } from './context/heraclesStore';
 import { SESSION_KEY } from './context/shared';
 import { IS_DEMO } from './lib/env';
+import { applyPageMeta } from './lib/pageMeta';
 import TopCommandBar from './components/layout/TopCommandBar';
 import SystemStatusBanner from './components/layout/SystemStatusBanner';
 
@@ -38,6 +39,7 @@ function PublicLanding() {
 
 export default function App() {
   const { pathname } = useLocation();
+  useEffect(() => applyPageMeta(pathname), [pathname]);
   // depois de abrir o app completo, fica nele (voltar para a landing não desmonta a sessão)
   const full = useRef(false);
   if (pathname !== '/' || hasSession()) full.current = true;

@@ -1,0 +1,6 @@
+/* SITE */
+Nome: HERACLES. — gestão de academia sem catraca
+Endereço: https://heraclesfit.com.br
+Idioma: português (Brasil)
+Feito com: React, Vite, Tailwind CSS, Firebase, Node.js
+Contato: contato@heraclesfit.com.br
