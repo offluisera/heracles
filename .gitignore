@@ -39,3 +39,6 @@ service-account.json
 
 # cópia dos backups da VPS (dados reais, nunca no git)
 backups-vps/
+
+# lista de prospecção (dados de terceiros, fica fora do git)
+Docs/leads/

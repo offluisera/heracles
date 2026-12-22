@@ -7,8 +7,10 @@ export default function LeadModal({
   isOpen,
   onClose,
   defaultPlan = '',
-  targetWhatsApp = '5511999999999',
+  targetWhatsApp = '',
 }) {
+  // sem número comercial no CMS: só grava o pedido (nunca abre um WhatsApp genérico)
+  const hasWhatsApp = String(targetWhatsApp || '').replace(/\D/g, '').length >= 10;
   const [form, setForm] = useState({
     name: '',
     gym_name: '',
@@ -53,9 +55,10 @@ export default function LeadModal({
       defaultPlan ? ` com foco no plano ${defaultPlan}` : ''
     }.`;
 
-    const waUrl = buildWhatsAppUrl(targetWhatsApp, message);
     setIsSubmitted(true);
 
+    if (!hasWhatsApp) return;
+    const waUrl = buildWhatsAppUrl(targetWhatsApp, message);
     setTimeout(() => {
       window.open(waUrl, '_blank');
       onClose();
@@ -109,7 +112,9 @@ export default function LeadModal({
               Demonstração Solicitada!
             </h3>
             <p className="text-xs text-[#8E8E93]">
-              Redirecionando para o WhatsApp com a nossa equipe...
+              {hasWhatsApp
+                ? 'Redirecionando para o WhatsApp com a nossa equipe...'
+                : 'Recebemos seu pedido. Nossa equipe chama você no WhatsApp informado em até 1 dia útil.'}
             </p>
           </div>
         ) : (
@@ -204,7 +209,7 @@ export default function LeadModal({
                 className="w-full py-3 px-4 bg-[#CCFF00] hover:bg-[#B8E600] text-[#101010] font-extrabold uppercase tracking-wider text-xs flex items-center justify-center gap-2 transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>Conversar no WhatsApp e Agendar</span>
+                <span>{hasWhatsApp ? 'Conversar no WhatsApp e Agendar' : 'Pedir demonstração'}</span>
               </button>
             </div>
 

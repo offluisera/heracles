@@ -9,6 +9,7 @@ import { resetPin, deleteLogin, HttpError } from './students.js';
 import { clientError } from './clientErrors.js';
 import { passwordReset } from './passwordReset.js';
 import { mailEnabled } from './mail.js';
+import { watchLeads } from './leads.js';
 
 const PORT = Number(process.env.PORT || 3200);
 const WEBHOOK_TOKEN = process.env.ASAAS_WEBHOOK_TOKEN || '';
@@ -61,6 +62,7 @@ function tick() {
 }
 setInterval(tick, 30_000);
 tick();
+watchLeads();
 
 // ---------------------------------------------------------------- HTTP
 const sameToken = (a, b) => {

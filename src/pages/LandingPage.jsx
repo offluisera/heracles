@@ -821,7 +821,7 @@ export default function LandingPage() {
       {/* Assinatura gigante acima do rodapé (estilo tasteskill.dev: largura toda, letras sobem) */}
       <KineticMonumentalWordmark word="HERACLES" />
 
-      <SiteFooter openLeadForPlan={openLeadForPlan} />
+      <SiteFooter openLeadForPlan={openLeadForPlan} whatsapp={cms_settings?.cta_whatsapp || ''} />
 
       {/* CTA fixo no celular (some no hero, no CTA final e no rodapé) */}
       <MobileStickyCta onClick={() => openLeadForPlan('Botão fixo (celular)')} />
@@ -831,7 +831,7 @@ export default function LandingPage() {
         isOpen={showLeadModal}
         onClose={() => setShowLeadModal(false)}
         defaultPlan={selectedPlanForLead}
-        targetWhatsApp={cms_settings?.cta_whatsapp || '5511999999999'}
+        targetWhatsApp={cms_settings?.cta_whatsapp || ''}
       />
     </main>
   );

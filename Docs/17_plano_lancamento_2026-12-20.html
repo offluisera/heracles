@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HERACLES — Plano de lançamento (20/12/2026)</title>
+<style>
+  @page { size: A4; margin: 14mm 13mm 16mm; }
+  :root { --ink:#141414; --mute:#5b5b5b; --line:#d9d9d9; --neon:#CCFF00; --dark:#101010; --red:#c62828; --amber:#b26a00; --green:#2e7d32; }
+  * { box-sizing:border-box; }
+  html { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { margin:0; font:14px/1.5 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; color:var(--ink); background:#ececec; }
+  .page { max-width:880px; margin:24px auto; background:#fff; padding:36px 42px 44px; box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  header.cover { background:var(--dark); color:#fff; margin:-36px -42px 28px; padding:30px 42px 26px; border-bottom:6px solid var(--neon); }
+  .brand { font-weight:900; letter-spacing:.04em; font-size:30px; }
+  .brand span { color:var(--neon); }
+  header.cover p { margin:6px 0 0; color:#cfcfcf; }
+  .meta { display:flex; gap:18px; flex-wrap:wrap; margin-top:14px; font-size:12.5px; color:#bdbdbd; }
+  h2 { font-size:19px; margin:30px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--ink); break-after:avoid; }
+  h2 small { font-weight:500; color:var(--mute); font-size:13px; margin-left:6px; }
+  h3 { font-size:15px; margin:18px 0 6px; break-after:avoid; }
+  p { margin:6px 0 10px; }
+  .verdict { border:1px solid var(--line); border-left:6px solid var(--red); padding:12px 16px; background:#fff7f7; margin:0 0 6px; }
+  .verdict strong { color:var(--red); }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:14px 0 4px; }
+  .kpi { border:1px solid var(--line); padding:10px 12px; }
+  .kpi b { display:block; font-size:22px; line-height:1.1; }
+  .kpi span { font-size:12px; color:var(--mute); }
+  table { width:100%; border-collapse:collapse; margin:8px 0 6px; font-size:13px; }
+  th, td { text-align:left; vertical-align:top; padding:7px 8px; border-bottom:1px solid var(--line); }
+  th { background:#f3f3f3; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; color:#444; }
+  tr { break-inside:avoid; }
+  td.ck { width:22px; }
+  .box { display:inline-block; width:13px; height:13px; border:1.5px solid #333; margin-top:3px; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:2px; white-space:nowrap; }
+  .t-block { background:#fde3e3; color:var(--red); }
+  .t-high { background:#fff0d6; color:var(--amber); }
+  .t-med { background:#e8f2e8; color:var(--green); }
+  .who { font-size:11.5px; color:var(--mute); white-space:nowrap; }
+  .ok { color:var(--green); font-weight:700; }
+  ul.done { columns:2; column-gap:28px; padding-left:18px; margin:6px 0; }
+  ul.done li { break-inside:avoid; margin-bottom:3px; }
+  .timeline { display:grid; grid-template-columns:repeat(4,1fr); gap:0; margin:12px 0; border:1px solid var(--ink); }
+  .timeline div { padding:10px 12px; border-right:1px solid var(--ink); font-size:12.5px; }
+  .timeline div:last-child { border-right:0; }
+  .timeline b { display:block; font-size:13px; margin-bottom:3px; }
+  .timeline .now { background:var(--neon); }
+  .note { font-size:12.5px; color:var(--mute); }
+  code { font-family:Consolas, monospace; font-size:12px; background:#f1f1f1; padding:0 4px; }
+  .decisions li { margin-bottom:6px; }
+  .print-btn { position:fixed; right:22px; bottom:22px; background:var(--dark); color:var(--neon); border:0; padding:12px 18px; font-weight:800; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,.3); }
+  footer { margin-top:28px; padding-top:10px; border-top:1px solid var(--line); font-size:11.5px; color:var(--mute); }
+  @media print {
+    body { background:#fff; }
+    .page { margin:0; max-width:none; box-shadow:none; padding:0; }
+    header.cover { margin:0 0 22px; }
+    .print-btn { display:none; }
+    .pb { break-before:page; }
+  }
+</style>
+</head>
+<body>
+<button class="print-btn" onclick="window.print()">Salvar em PDF</button>
+<div class="page">
+
+<header class="cover">
+  <div class="brand">HERACLES<span>.</span></div>
+  <p>Plano para abrir a produção e começar a divulgar</p>
+  <div class="meta">
+    <span>Análise de 20/12/2026</span>
+    <span>Site: heraclesfit.com.br</span>
+    <span>Base: código na <code style="background:#262626;color:#ddd">main</code> (3f4386a), produção ao vivo e Docs/16</span>
+  </div>
+</header>
+
+<h2>Resumo</h2>
+<div class="verdict">
+  <strong>Ainda não dá para divulgar.</strong> A parte técnica está quase pronta, mas o site manda os contatos para um WhatsApp que não é seu e os Termos e a Privacidade mostram um CNPJ falso e um e-mail em branco. Também falta decidir como você vai receber das academias.
+</div>
+<p>Se os 7 bloqueadores da Fase 1 forem resolvidos, dá para começar com academias piloto em cerca de <b>uma semana</b> e abrir a divulgação paga em <b>2 a 3 semanas</b>.</p>
+
+<div class="kpis">
+  <div class="kpi"><b class="ok">no ar</b><span>site, HTTPS e worker (<code>ok · production</code>)</span></div>
+  <div class="kpi"><b>56/56</b><span>testes automáticos passando</span></div>
+  <div class="kpi"><b style="color:var(--red)">7</b><span>bloqueadores antes de divulgar</span></div>
+  <div class="kpi"><b>1</b><span>academia na base (a de teste, em atraso desde 15/12)</span></div>
+</div>
+
+<h3>Feito em 20/12 (depois desta análise)</h3>
+<ul class="done">
+  <li>Formulário e rodapé sem o número falso: usam o WhatsApp do CMS; sem número, só gravam o pedido</li>
+  <li>Aviso de lead novo no worker (log sempre; e-mail quando o Brevo e <code>LEAD_NOTIFY_EMAIL</code> estiverem ligados)</li>
+  <li>web.app antigo agora só manda para heraclesfit.com.br (noindex; o app antigo se desinstala)</li>
+  <li>Backups copiados para o PC (15 novos, até 20/12)</li>
+  <li>Imagem de compartilhamento 1200×630 (<code>og-image.png</code>)</li>
+  <li>Fotos do site servidas pelo próprio domínio (sem depender do Unsplash)</li>
+  <li>Roteiro de implantação e demonstração: <code>Docs/18</code></li>
+  <li>Lista de 159 academias da região: <code>Docs/leads/</code></li>
+</ul>
+<p class="note">Itens de código ainda precisam subir para a VPS (<code>bash deploy/enviar.sh</code>).</p>
+
+<h3>O que já está pronto</h3>
+<ul class="done">
+  <li>Domínio próprio com HTTPS que renova sozinho; HSTS ligado</li>
+  <li>Worker na VPS: licenças, cobrança Asaas pronta (desligada) e webhook</li>
+  <li>Backup diário do Firestore (30 dias) e script de restaurar, já testado</li>
+  <li>UptimeRobot vigiando o site e o <code>/api/health</code></li>
+  <li>PIN do aluno fora do Firestore; regras publicadas e testadas</li>
+  <li>App Check com reCAPTCHA Enterprise, ainda em modo de observação</li>
+  <li>Erros do navegador vão para o log; tela "Algo deu errado"</li>
+  <li>Termos e Privacidade (LGPD) escritos, exclusão de dados pelo app</li>
+  <li>Formulário de demonstração grava o pedido no Master → Leads</li>
+  <li>Importação de alunos por CSV, limites por plano, demo do aluno</li>
+  <li>SEO básico: título, descrição, canonical, sitemap, robots</li>
+  <li>Tela de senha nova com a marca (<code>/auth/acao</code>)</li>
+</ul>
+
+<h2>Linha do tempo sugerida</h2>
+<div class="timeline">
+  <div class="now"><b>Fase 1 · 21–23/12</b>Bloqueadores: contato, dados legais, cobrança, academia de teste</div>
+  <div><b>Fase 2 · até 27/12</b>Segurança e operação: e-mail, App Check, backups, senhas</div>
+  <div><b>Fase 3 · até 03/01</b>Pronto para vender: piloto real, prova social, medição, material</div>
+  <div><b>Fase 4 · a partir de 05/01</b>Divulgar: região, Instagram, indicação, anúncio pequeno</div>
+</div>
+<p class="note">Datas são uma sugestão. As Fases 1 e 2 dependem principalmente de você (contas, documentos e decisões). As partes de código ficam comigo.</p>
+
+<h2>Fase 1 — Bloqueadores <small>resolver antes de mostrar o site a qualquer pessoa</small></h2>
+<table>
+  <thead><tr><th></th><th>O que está errado</th><th>O que fazer</th><th>Quem</th></tr></thead>
+  <tbody>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-block">BLOQUEIA</span><br><b>Os contatos vão para o número errado.</b> O campo <code>cta_whatsapp</code> do CMS está vazio, então o "Agendar demonstração" abre o WhatsApp <code>5511999999999</code>. O rodapé tem esse número escrito no código.</td>
+      <td>Preencher o WhatsApp comercial em Master → Site. Trocar o rodapé para usar o número do CMS e esconder o botão quando ele estiver vazio, em vez de cair num número falso.</td>
+      <td class="who">Você: número<br>Claude: código</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-block">BLOQUEIA</span><br><b>Os dados legais são falsos ou estão vazios.</b> Os Termos e a Privacidade mostram o CNPJ <code>00.000.000/0001-01</code>, a razão social "Heracles" e "[a preencher…]" no lugar do e-mail do encarregado (DPO).</td>
+      <td>Definir quem vende o serviço: CNPJ próprio, ou CPF por enquanto, com o texto ajustado. Preencher razão social, documento e e-mail em Master → Site → Dados legais. Vale falar com um contador.</td>
+      <td class="who">Você</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-block">BLOQUEIA</span><br><b>Não está definido como você recebe.</b> A cobrança pelo Asaas está desligada, a chave dele precisa ser trocada (apareceu no chat) e o PIX da licença é uma chave pessoal (telefone).</td>
+      <td>Escolher um caminho. (a) Começo com PIX manual: o cartão de licença já mostra o PIX e a baixa é feita no Master. (b) Asaas: chave nova, <code>heracles-setup.sh --asaas</code>, conferir CNPJ e mensalidade de cada academia e <code>BILLING_ENABLED=true</code>. Ver também a nota fiscal.</td>
+      <td class="who">Você decide<br>Claude liga</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-block">BLOQUEIA</span><br><b>A Academia Teste está em atraso desde 15/12</b> e será suspensa por volta de 29/12. Ela também conta no MRR e nos relatórios.</td>
+      <td>Apagar antes do primeiro cliente real, ou deixar como conta de demonstração com uma data longa e fora do faturamento.</td>
+      <td class="who">Você decide<br>Claude faz</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-block">BLOQUEIA</span><br><b>O site antigo continua no ar</b> em <code>heracles-olympic-saas.web.app</code> (Firebase Hosting), com uma versão antiga que fala com a mesma base. Isso deixa conteúdo duplicado no Google e duas portas de entrada.</td>
+      <td>Publicar no Hosting só um redirecionamento 301 para heraclesfit.com.br, ou desativar o Hosting. Atualizar o Docs/12, que ainda aponta para o web.app.</td>
+      <td class="who">Claude</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-block">BLOQUEIA</span><br><b>Ninguém fica sabendo quando chega um lead.</b> O pedido só aparece no painel Master. Se o WhatsApp não abrir no celular do visitante, o contato se perde em silêncio.</td>
+      <td>O worker passa a mandar um e-mail (Brevo) ou um aviso a cada lead novo. Até lá, olhar Master → Leads todo dia.</td>
+      <td class="who">Claude<br>(depende do Brevo)</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-block">BLOQUEIA</span><br><b>A senha do login do site apareceu no chat</b> e ainda não foi trocada.</td>
+      <td>Trocar a senha da conta master em "Esqueci minha senha" ou no Console do Firebase.</td>
+      <td class="who">Você</td></tr>
+  </tbody>
+</table>
+
+<h2 class="pb">Fase 2 — Segurança e operação <small>primeira semana</small></h2>
+<table>
+  <thead><tr><th></th><th>Item</th><th>Situação e próximo passo</th><th>Quem</th></tr></thead>
+  <tbody>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-high">ALTA</span><br><b>E-mail de "Esqueci minha senha" pelo Brevo</b></td>
+      <td>O código está no ar, mas o <code>/api/health</code> mostra "e-mail desligado", então hoje sai o e-mail padrão do Firebase. Passos: conta no Brevo, domínio com SPF/DKIM/DMARC na Cloudflare, chave <code>xkeysib-</code>, <code>bash /root/heracles-setup.sh --email</code> e um teste. A mesma conta serve para o aviso de leads.</td>
+      <td class="who">Você: conta<br>Claude: DNS e VPS</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-high">ALTA</span><br><b>Aplicar o App Check</b></td>
+      <td>Está em observação desde 05/12, então já há 15 dias de métricas. Se quase tudo estiver "verificado", aplicar no Firestore e no Auth. Depois, <b>testar o formulário de demonstração sem login</b>, porque ele grava direto no Firestore.</td>
+      <td class="who">Você: Console<br>Claude: testes</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-high">ALTA</span><br><b>Cópia do backup no PC</b></td>
+      <td>A última cópia é de 05/12, ou seja, 15 dias atrás. Rodar <code>bash deploy/baixar-backup.sh</code> agora e criar um lembrete semanal, ou automatizar.</td>
+      <td class="who">Claude</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-med">MÉDIA</span><br><b>Senha do root da VPS</b></td>
+      <td>Adiado por você em 05/12. Antes de ter clientes pagando, o ideal é entrar só com chave SSH e desligar a senha.</td>
+      <td class="who">Você decide</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-med">MÉDIA</span><br><b>Limites do plano grátis do Firebase (Spark)</b></td>
+      <td>50 mil leituras e 20 mil gravações por dia. Uma academia média cabe com folga, mas 5 a 10 academias com alunos ativos podem chegar perto. Olhar o uso no Console toda semana e ter o plano Blaze como saída. Ele só cobra o que passar do limite.</td>
+      <td class="who">Você</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-med">MÉDIA</span><br><b>E-mail com o domínio</b></td>
+      <td>Criar <code>contato@heraclesfit.com.br</code> e redirecionar para o seu Gmail pelo Email Routing da Cloudflare, que é grátis. Usar como e-mail do DPO e do comercial.</td>
+      <td class="who">Claude<br>(com seu ok)</td></tr>
+  </tbody>
+</table>
+
+<h2>Fase 3 — Pronto para vender <small>segunda semana</small></h2>
+<table>
+  <thead><tr><th></th><th>Item</th><th>Por quê e como</th><th>Quem</th></tr></thead>
+  <tbody>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-high">ALTA</span><br><b>1 a 3 academias piloto</b></td>
+      <td>O site ainda não tem nenhum cliente de verdade. Oferecer 60 a 90 dias grátis em troca de depoimento, fotos e feedback. Testar o ciclo todo com uso real: importar alunos por CSV, PIN, ficha, bloqueio por atraso, baixa do PIX e radar de sumidos.</td>
+      <td class="who">Você</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-high">ALTA</span><br><b>Medir as visitas e os contatos</b></td>
+      <td>O site não tem nenhum analytics. Sugestão: Umami ou Plausible na própria VPS (sem cookies, combina com a LGPD), com um evento no envio do formulário e no clique do WhatsApp. Sem isso não dá para saber se a divulgação funciona.</td>
+      <td class="who">Claude</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-high">ALTA</span><br><b>Imagem de compartilhamento</b></td>
+      <td>A <code>og:image</code> hoje é o ícone 512×512, que fica pequeno no WhatsApp e no Instagram. Criar uma arte 1200×630 com a frase principal.</td>
+      <td class="who">Claude</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-high">ALTA</span><br><b>Roteiro de implantação</b></td>
+      <td>O banner promete "implantação e migração inclusas". Escrever o passo a passo (planilha modelo de alunos, criação da academia no Master, treino da recepção em 30 minutos) e conferir o texto "este mês" do banner.</td>
+      <td class="who">Claude escreve<br>Você valida</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-med">MÉDIA</span><br><b>Google</b></td>
+      <td>Cadastrar o domínio no Search Console e enviar o sitemap. Criar o Perfil da Empresa no Google se houver endereço comercial.</td>
+      <td class="who">Você: contas<br>Claude: DNS</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-med">MÉDIA</span><br><b>Imagens próprias</b></td>
+      <td>A imagem principal vem do Unsplash, carregada direto de lá. Hospedar no próprio site, ou trocar por fotos da academia piloto, que convencem mais.</td>
+      <td class="who">Claude</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-med">MÉDIA</span><br><b>Material de venda</b></td>
+      <td>Vídeo de 30 a 60 s mostrando a ficha bloqueada e liberada na hora pelo PIX, um PDF comercial de uma página e um roteiro de demonstração de 15 minutos usando o <code>/demo/aluno</code>.</td>
+      <td class="who">Claude + você</td></tr>
+    <tr><td class="ck"><span class="box"></span></td>
+      <td><span class="tag t-med">MÉDIA</span><br><b>Canais prontos</b></td>
+      <td>WhatsApp Business com mensagem de boas-vindas e respostas rápidas, Instagram com bio, link e 6 a 9 posts fixos.</td>
+      <td class="who">Você</td></tr>
+  </tbody>
+</table>
+
+<h2 class="pb">Fase 4 — Divulgação <small>a partir de janeiro, com o piloto rodando</small></h2>
+<table>
+  <thead><tr><th>Ação</th><th>Como</th><th>Meta inicial</th></tr></thead>
+  <tbody>
+    <tr><td><b>Venda direta na região</b></td><td>Lista de 30 a 50 academias pequenas e médias no Sul de MG e região. Visitar ou mandar mensagem com o vídeo e convite para demonstração. É o canal mais barato para os primeiros clientes.</td><td>10 demos / 3 clientes no mês</td></tr>
+    <tr><td><b>Instagram orgânico</b></td><td>3 posts por semana: dor ("aluno treinando sem pagar"), conta da catraca contra o HERACLES (já existe a calculadora no site) e bastidores do piloto.</td><td>Primeiros leads pelo Instagram</td></tr>
+    <tr><td><b>Indicação</b></td><td>A academia que indicar outra ganha um mês grátis. O app do aluno já tem um cartão de indicação; criar o mesmo para academias.</td><td>1 indicação por cliente</td></tr>
+    <tr><td><b>Anúncio pequeno</b></td><td>Meta Ads com R$ 10 a 20 por dia, mirando donos de academia num raio de 150 km, mandando para o formulário. Só depois da medição e da prova social prontas.</td><td>Custo por lead conhecido</td></tr>
+    <tr><td><b>Acompanhar</b></td><td>Toda semana: visitas, leads, demos, clientes, uso do Firebase e erros no log.</td><td>Funil medido</td></tr>
+  </tbody>
+</table>
+
+<h2>Decisões que só você pode tomar</h2>
+<ol class="decisions">
+  <li><b>Quem vende o serviço:</b> CNPJ (qual tipo, com contador) ou começar como pessoa física. Isso define os Termos, a nota fiscal e a conta no Asaas.</li>
+  <li><b>Como receber no começo:</b> PIX manual ou Asaas automático.</li>
+  <li><b>Número do WhatsApp comercial</b> que vai no site.</li>
+  <li><b>Academia Teste:</b> apagar ou manter como demonstração.</li>
+  <li><b>Condição do piloto:</b> quanto tempo grátis e o que a academia dá em troca.</li>
+  <li><b>Senha do root:</b> quando desligar.</li>
+</ol>
+
+<h2>Itens que posso fazer assim que você aprovar</h2>
+<table>
+  <thead><tr><th></th><th>Tarefa</th><th>Tamanho</th></tr></thead>
+  <tbody>
+    <tr><td class="ck"><span class="box"></span></td><td>Rodapé e formulário sem número falso: usar o WhatsApp do CMS e esconder o botão se estiver vazio</td><td>pequeno</td></tr>
+    <tr><td class="ck"><span class="box"></span></td><td>Redirecionar o web.app antigo para heraclesfit.com.br e atualizar o Docs/12</td><td>pequeno</td></tr>
+    <tr><td class="ck"><span class="box"></span></td><td>Baixar o backup para o PC agora</td><td>pequeno</td></tr>
+    <tr><td class="ck"><span class="box"></span></td><td>Aviso de lead novo por e-mail pelo worker (depois do Brevo)</td><td>médio</td></tr>
+    <tr><td class="ck"><span class="box"></span></td><td>Analytics na VPS (Umami) com os eventos do formulário e do WhatsApp</td><td>médio</td></tr>
+    <tr><td class="ck"><span class="box"></span></td><td>Imagem 1200×630 e imagem principal hospedada no próprio site</td><td>pequeno</td></tr>
+    <tr><td class="ck"><span class="box"></span></td><td>Roteiro de implantação, planilha modelo de alunos e PDF comercial</td><td>médio</td></tr>
+  </tbody>
+</table>
+
+<footer>
+  HERACLES · plano de lançamento · gerado em 20/12/2026 a partir do código (main 3f4386a), do Docs/16 e de uma checagem do site e da base em produção. Para salvar em PDF: botão "Salvar em PDF" ou Ctrl+P → "Salvar como PDF", com "Gráficos de fundo" marcado.
+</footer>
+</div>
+</body>
+</html>

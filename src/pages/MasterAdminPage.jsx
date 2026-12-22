@@ -15,6 +15,7 @@ import SitePage from './master/SitePage';
 import SettingsPage from './master/SettingsPage';
 import AuditPage from './master/AuditPage';
 import FunnelPage from './master/FunnelPage';
+import ProspectingPage from './master/ProspectingPage';
 import RevenuePage from './master/RevenuePage';
 import StatusAdminPage from './master/StatusAdminPage';
 import AnnouncementsPage from './master/AnnouncementsPage';
@@ -199,6 +200,8 @@ export default function MasterAdminPage() {
             />
           }
         />
+
+        <Route path="prospeccao" element={<ProspectingPage session={session} />} />
 
         <Route
           path="receita"

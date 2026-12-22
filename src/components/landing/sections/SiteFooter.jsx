@@ -1,7 +1,9 @@
 // Rodapé institucional da landing
 import { Link } from 'react-router-dom';
+import { buildWhatsAppUrl } from '../../../utils/formatters';
 
-export default function SiteFooter({ openLeadForPlan }) {
+export default function SiteFooter({ openLeadForPlan, whatsapp = '' }) {
+  const hasWhatsApp = String(whatsapp).replace(/\D/g, '').length >= 10;
   return (
     <>
       {/* RODAPÉ LIMPO E INSTITUCIONAL */}
@@ -69,16 +71,18 @@ export default function SiteFooter({ openLeadForPlan }) {
                     Agendar Demonstração
                   </button>
                 </li>
-                <li>
-                  <a
-                    href="https://wa.me/5511999999999?text=Ol%C3%A1!%20Gostaria%20de%20conhecer%20o%20HERACLES."
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center min-h-[40px] transition-colors hover:text-white"
-                  >
-                    Falar no WhatsApp
-                  </a>
-                </li>
+                {hasWhatsApp && (
+                  <li>
+                    <a
+                      href={buildWhatsAppUrl(whatsapp, 'Olá! Gostaria de conhecer o HERACLES.')}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center min-h-[40px] transition-colors hover:text-white"
+                    >
+                      Falar no WhatsApp
+                    </a>
+                  </li>
+                )}
               </ul>
             </div>
 

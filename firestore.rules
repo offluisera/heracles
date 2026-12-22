@@ -33,6 +33,66 @@ service cloud.firestore {
       return inAcademy(academyId) && role() == 'student'
         && profile().get('student_id', null) == studentId;
     }
+    function isOptionalStr(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+    function isValidUrlAt(list, idx) {
+      return list.size() <= idx
+        || (list[idx] is string && list[idx].size() <= 500 && list[idx].matches('^https?://.*'));
+    }
+    function isValidProspect(data, id) {
+      return data.keys().hasOnly([
+          'id', 'nome', 'cidade', 'uf', 'endereco', 'telefone', 'whatsapp',
+          'instagram', 'site', 'cnpj', 'razao_social', 'tipo', 'confianca',
+          'obs', 'distancia_km', 'fontes', 'status', 'notas', 'responsavel',
+          'criado_em', 'criado_por', 'atualizado_em', 'atualizado_por',
+          'contatado_em', 'contatado_por', 'contatos', 'ultimo_modelo'
+        ])
+        && data.keys().hasAll(['id', 'nome', 'cidade', 'status'])
+        && data.id is string && data.id == id && data.id.size() >= 1 && data.id.size() <= 120
+        && data.nome is string && data.nome.size() >= 1 && data.nome.size() <= 200
+        && data.cidade is string && data.cidade.size() >= 1 && data.cidade.size() <= 200
+        && data.status in ['novo', 'contatado', 'respondeu', 'demo', 'piloto', 'cliente', 'descartado']
+        && isOptionalStr(data, 'uf', 2)
+        && isOptionalStr(data, 'endereco', 200)
+        && isOptionalStr(data, 'telefone', 200)
+        && isOptionalStr(data, 'whatsapp', 200)
+        && isOptionalStr(data, 'instagram', 200)
+        && isOptionalStr(data, 'site', 200)
+        && isOptionalStr(data, 'cnpj', 200)
+        && isOptionalStr(data, 'razao_social', 200)
+        && isOptionalStr(data, 'tipo', 200)
+        && isOptionalStr(data, 'confianca', 200)
+        && isOptionalStr(data, 'obs', 600)
+        && (!('distancia_km' in data) || (data.distancia_km is number && data.distancia_km >= 0 && data.distancia_km <= 50000))
+        && (!('fontes' in data) || (data.fontes is list && data.fontes.size() <= 5
+            && isValidUrlAt(data.fontes, 0)
+            && isValidUrlAt(data.fontes, 1)
+            && isValidUrlAt(data.fontes, 2)
+            && isValidUrlAt(data.fontes, 3)
+            && isValidUrlAt(data.fontes, 4)))
+        && isOptionalStr(data, 'notas', 1000)
+        && isOptionalStr(data, 'responsavel', 120)
+        && isOptionalStr(data, 'criado_em', 40)
+        && isOptionalStr(data, 'criado_por', 120)
+        && isOptionalStr(data, 'atualizado_em', 40)
+        && isOptionalStr(data, 'atualizado_por', 120)
+        && isOptionalStr(data, 'contatado_em', 40)
+        && isOptionalStr(data, 'contatado_por', 120)
+        && (!('contatos' in data) || (data.contatos is int && data.contatos >= 0 && data.contatos <= 10000))
+        && isOptionalStr(data, 'ultimo_modelo', 40);
+    }
+    function isValidProspectSettings(data) {
+      return data.keys().hasOnly(['oferta', 'templates', 'atualizado_em', 'atualizado_por'])
+        && isOptionalStr(data, 'oferta', 500)
+        && isOptionalStr(data, 'atualizado_em', 40)
+        && isOptionalStr(data, 'atualizado_por', 120)
+        && (!('templates' in data) || (data.templates is map
+            && data.templates.keys().hasOnly(['primeiro', 'followup', 'direct'])
+            && isOptionalStr(data.templates, 'primeiro', 4000)
+            && isOptionalStr(data.templates, 'followup', 4000)
+            && isOptionalStr(data.templates, 'direct', 4000)));
+    }
 
     // ---------- site público ----------
     match /cms/{doc} { allow read: if true; allow write: if isMaster(); }
@@ -58,6 +118,25 @@ service cloud.firestore {
         && request.resource.data.students_count is string && request.resource.data.students_count.size() <= 80
         && request.resource.data.plan_interest is string && request.resource.data.plan_interest.size() <= 80
         && request.resource.data.created_at is string && request.resource.data.created_at.size() <= 40;
+    }
+
+    // ---------- prospecção ativa (só o master / sócios) ----------
+    // prospects/{id}: academias da região prospectadas no painel master
+    //   obrigatórios: id (== docId), nome, cidade, status
+    //   imutáveis na edição: id, criado_em, criado_por
+    match /prospects/{id} {
+      allow read, delete: if isMaster();
+      allow create: if isMaster() && isValidProspect(request.resource.data, id);
+      allow update: if isMaster()
+        && isValidProspect(request.resource.data, id)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['id', 'criado_em', 'criado_por']);
+    }
+
+    // prospect_settings/templates: textos de WhatsApp e oferta padrão compartilhados entre sócios
+    match /prospect_settings/{doc} {
+      allow read, delete: if isMaster() && doc == 'templates';
+      allow create, update: if isMaster() && doc == 'templates'
+        && isValidProspectSettings(request.resource.data);
     }
 
     // ---------- catálogo global (exercícios e fichas modelo) ----------

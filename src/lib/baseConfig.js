@@ -15,7 +15,7 @@ export function buildBaseConfig() {
       id: 1,
       ...DEFAULT_SITE_COPY,
       hero_image_url:
-        'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=85',
+        '/img/photo-1534438327276-14e5300c3a48.jpg',
       price_spartan: 149.0,
       price_titan: 249.0,
       price_olympus: 399.0,
@@ -28,7 +28,7 @@ export function buildBaseConfig() {
         title: 'Olympus Iron Club — Pavilhão de Peso Livre',
         category: 'MUSCULAÇÃO DE ELITE',
         image_url:
-          'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=900&q=80',
+          '/img/photo-1540497077202-7c8a3999166f.jpg',
         display_order: 1,
       },
       {
@@ -36,7 +36,7 @@ export function buildBaseConfig() {
         title: 'Plataforma Olímpica & Gaiolas de Força',
         category: 'PERFORMANCE & POWERLIFTING',
         image_url:
-          'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=900&q=80',
+          '/img/photo-1517838277536-f5f99be501cd.jpg',
         display_order: 2,
       },
       {
@@ -44,7 +44,7 @@ export function buildBaseConfig() {
         title: 'Estúdio Biomecânico & Máquinas Articuladas',
         category: 'HIPERTROFIA ESCULTURAL',
         image_url:
-          'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=900&q=80',
+          '/img/photo-1571902943202-507ec2618e8f.jpg',
         display_order: 3,
       },
       {
@@ -52,7 +52,7 @@ export function buildBaseConfig() {
         title: 'Ficha Digital no Chão de Treino (Zero Papel)',
         category: 'EXPERIÊNCIA MOBILE',
         image_url:
-          'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=900&q=80',
+          '/img/photo-1581009146145-b5ef050c2e1e.jpg',
         display_order: 4,
       },
     ],

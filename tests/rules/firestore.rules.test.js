@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore';
 
 let env;
 
@@ -39,6 +39,25 @@ beforeEach(async () => {
     await setDoc(doc(db, 'academies', 'acad_a', 'students', 'stu_1'), { id: 'stu_1', name: 'Ana', due_date: '2026-12-01', streak_count: 3, instructor_id: 'coach' });
     await setDoc(doc(db, 'academies', 'acad_a', 'students', 'stu_2'), { id: 'stu_2', name: 'Bia', due_date: '2026-12-01', streak_count: 0, instructor_id: 'outro' });
     await setDoc(doc(db, 'academies', 'acad_a', 'payments', 'pay_1'), { student_id: 'stu_1', amount: 149.9 });
+    await setDoc(doc(db, 'prospects', 'pr_forca-pouso-alegre-mg'), {
+      id: 'pr_forca-pouso-alegre-mg',
+      nome: 'Academia Força',
+      cidade: 'Pouso Alegre',
+      uf: 'MG',
+      distancia_km: 12,
+      fontes: ['https://instagram.com/forca'],
+      status: 'novo',
+      notas: '',
+      responsavel: '',
+      criado_em: '2026-12-20T10:00:00Z',
+      criado_por: 'Master',
+    });
+    await setDoc(doc(db, 'prospect_settings', 'templates'), {
+      oferta: '60 dias grátis',
+      templates: { primeiro: 'Oi, {academia}!' },
+      atualizado_em: '2026-12-20T10:00:00Z',
+      atualizado_por: 'Master',
+    });
   });
 });
 
@@ -129,5 +148,103 @@ describe('PIN do aluno', () => {
     await assertFails(setDoc(doc(as('director'), 'academies', 'acad_a', 'students', 'stu_9'), { id: 'stu_9', name: 'Caio', pin_password: '123456' }));
     // apagar (null) continua valendo: é o que a exclusão LGPD faz
     await assertSucceeds(updateDoc(ref('director'), { pin_password: null }));
+  });
+});
+
+describe('prospecção ativa', () => {
+  const validProspect = {
+    id: 'pr_iron-itajuba-mg',
+    nome: 'Iron Fit',
+    cidade: 'Itajubá',
+    uf: 'MG',
+    endereco: 'Av. Principal, 100',
+    telefone: '(35) 99999-0000',
+    whatsapp: '35999990000',
+    instagram: '@ironfit',
+    site: '',
+    cnpj: '',
+    razao_social: 'Iron Fit LTDA',
+    tipo: 'independente',
+    confianca: 'alta',
+    obs: 'Boa estrutura',
+    distancia_km: 45,
+    fontes: ['https://maps.google.com/?q=iron'],
+    status: 'novo',
+    notas: '',
+    responsavel: '',
+    criado_em: '2026-12-20T12:00:00Z',
+    criado_por: 'Master',
+  };
+
+  it('master lê, cria, atualiza e apaga prospects', async () => {
+    const db = as('master');
+    await assertSucceeds(getDoc(doc(db, 'prospects', 'pr_forca-pouso-alegre-mg')));
+    await assertSucceeds(getDocs(collection(db, 'prospects')));
+    await assertSucceeds(setDoc(doc(db, 'prospects', validProspect.id), validProspect));
+    await assertSucceeds(
+      updateDoc(doc(db, 'prospects', validProspect.id), {
+        status: 'contatado',
+        contatado_em: '2026-12-20T12:10:00Z',
+        contatado_por: 'Master',
+        responsavel: 'Master',
+        contatos: 1,
+        ultimo_modelo: 'primeiro',
+        notas: 'Falou com o dono',
+        atualizado_em: '2026-12-20T12:10:00Z',
+        atualizado_por: 'Master',
+      })
+    );
+    await assertSucceeds(deleteDoc(doc(db, 'prospects', validProspect.id)));
+  });
+
+  it('master lê e grava prospect_settings/templates com validação', async () => {
+    const db = as('master');
+    await assertSucceeds(getDoc(doc(db, 'prospect_settings', 'templates')));
+    await assertSucceeds(
+      setDoc(
+        doc(db, 'prospect_settings', 'templates'),
+        {
+          oferta: '60 dias grátis com migração',
+          templates: { primeiro: 'Oi {academia}', followup: 'Passando de novo', direct: 'Oi no direct' },
+          atualizado_em: '2026-12-20T12:20:00Z',
+          atualizado_por: 'Master',
+        },
+        { merge: true }
+      )
+    );
+    await assertFails(setDoc(doc(db, 'prospect_settings', 'templates'), { extra: true }, { merge: true }));
+    await assertFails(
+      setDoc(doc(db, 'prospect_settings', 'templates'), { templates: { primeiro: 'x'.repeat(4001) } }, { merge: true })
+    );
+    await assertFails(setDoc(doc(db, 'prospect_settings', 'outro'), { oferta: 'x' }));
+  });
+
+  it('bloqueia prospects inválidos (campos extras, status, imutáveis e limites)', async () => {
+    const db = as('master');
+    await assertFails(setDoc(doc(db, 'prospects', 'pr_extra'), { ...validProspect, id: 'pr_extra', extra: 1 }));
+    await assertFails(setDoc(doc(db, 'prospects', 'pr_id_errado'), { ...validProspect, id: 'outro' }));
+    await assertFails(setDoc(doc(db, 'prospects', 'pr_status'), { ...validProspect, id: 'pr_status', status: 'invalido' }));
+    await assertFails(setDoc(doc(db, 'prospects', 'pr_url'), { ...validProspect, id: 'pr_url', fontes: ['javascript:alert(1)'] }));
+    await assertFails(
+      updateDoc(doc(db, 'prospects', 'pr_forca-pouso-alegre-mg'), { criado_em: '2020-01-01T00:00:00Z' })
+    );
+    await assertFails(
+      updateDoc(doc(db, 'prospects', 'pr_forca-pouso-alegre-mg'), { notas: 'a'.repeat(1001) })
+    );
+  });
+
+  it('ninguém além do master lê ou grava prospects e prospect_settings', async () => {
+    for (const db of [anon(), as('director'), as('coach'), as('student1')]) {
+      await assertFails(getDoc(doc(db, 'prospects', 'pr_forca-pouso-alegre-mg')));
+      await assertFails(getDocs(collection(db, 'prospects')));
+      await assertFails(setDoc(doc(db, 'prospects', validProspect.id), validProspect));
+      await assertFails(updateDoc(doc(db, 'prospects', 'pr_forca-pouso-alegre-mg'), { status: 'contatado' }));
+      await assertFails(deleteDoc(doc(db, 'prospects', 'pr_forca-pouso-alegre-mg')));
+
+      await assertFails(getDoc(doc(db, 'prospect_settings', 'templates')));
+      await assertFails(setDoc(doc(db, 'prospect_settings', 'templates'), { oferta: 'hack' }, { merge: true }));
+      await assertFails(updateDoc(doc(db, 'prospect_settings', 'templates'), { oferta: 'hack' }));
+      await assertFails(deleteDoc(doc(db, 'prospect_settings', 'templates')));
+    }
   });
 });

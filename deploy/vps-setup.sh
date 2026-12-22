@@ -58,10 +58,12 @@ if [ "${1:-}" = "--email" ]; then
   set_env() { grep -v "^$1=" "$E" > "$E.tmp"; printf "%s='%s'\n" "$1" "$2" >> "$E.tmp"; mv "$E.tmp" "$E"; chmod 600 "$E"; }
   read -rp "Remetente (Enter = nao-responda@$DOMAIN): " FROM
   FROM="${FROM:-nao-responda@$DOMAIN}"
+  read -rp "E-mail que recebe aviso de lead novo (Enter = pular): " LEADTO
   read -rsp "Cole a chave de API do Brevo (não aparece) e Enter: " BKEY; echo
   [[ "$BKEY" == xkeysib-* ]] || die "Chave não parece do Brevo (começa com xkeysib-)."
   set_env MAIL_FROM "$FROM"
   set_env BREVO_API_KEY "$BKEY"
+  [ -n "$LEADTO" ] && set_env LEAD_NOTIFY_EMAIL "$LEADTO"
   unset BKEY
   (cd "$WORKER" && docker compose up -d --force-recreate 2>&1 | tail -1)
   sleep 3
