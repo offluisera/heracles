@@ -158,7 +158,9 @@ site="
     # áreas logadas, links de conta e demo: fora do Google (o robots.txt só pede, isto garante)
     location ~ ^/(app|gym|master|login|auth|demo|status|motion-lab)(/|\$) {$hdr
         add_header X-Robots-Tag \"noindex, nofollow\" always;
-        try_files \$uri /index.html;
+        add_header Cache-Control \"no-cache\";
+        # =404 no fim: o index.html é servido aqui mesmo (sem desvio interno que perde o cabeçalho)
+        try_files \$uri /index.html =404;
     }
     location ^~ /.well-known/ {$hdr
         default_type text/plain;
